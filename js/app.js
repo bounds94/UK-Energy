@@ -227,6 +227,7 @@
   ov.attributionControl.setPrefix(false).addAttribution("Coastline: Natural Earth");
   ov.createPane("land").style.zIndex = 300;
   ov.createPane("hex").style.zIndex = 350;
+  ov.createPane("ovplants").style.zIndex = 450;
   ov.createPane("labels").style.zIndex = 650;
   L.geoJSON(window.UKE_LAND, { pane: "land", interactive: false, style: { color: "#8d9a93", weight: 0.8, fillColor: "#ffffff", fillOpacity: 0.7 } }).addTo(ov);
   const ovHex = makeHexLayer(ov, "hex", true);
@@ -300,6 +301,37 @@
     markers.set(p.id, m);
     return m;
   }
+  // overview: when the heat map is off, every plant is a dot in its type colour, sized by capacity
+  const ovPlantRenderer = L.canvas({ pane: "ovplants", padding: 0.2, tolerance: 2 });
+  const ovPlantLayer = L.layerGroup().addTo(ov);
+  const ovMarkers = new Map();
+  function ovMarkerFor(p) {
+    let m = ovMarkers.get(p.id);
+    if (m) return m;
+    const t = TYPE_BY_KEY[p.type];
+    const closed = p.status === "closed";
+    m = L.circleMarker([p.lat, p.lon], {
+      renderer: ovPlantRenderer, radius: Math.max(1.8, Math.min(13, 1.2 + Math.sqrt(p.mw) * 0.27)),
+      fillColor: t.color, fillOpacity: closed ? 0.2 : 0.9, color: closed ? t.color : "rgba(255,255,255,.85)",
+      weight: closed ? 1 : 0.6, dashArray: closed ? "2 2" : null, bubblingMouseEvents: false,
+    });
+    m.bindTooltip(() => `${typeIcon(p.type, 16)} <b>${esc(p.name)}</b><br>${t.label} · ${fmtMW(p.mw)}${closed ? " · closed" : ""}`, { direction: "top", offset: [0, -3] });
+    m.bindPopup(() => plantPopup(p, `<button class="btn" data-fly-plant="${p.id}">Show on the explore map →</button>`), popupOpts());
+    ovMarkers.set(p.id, m);
+    return m;
+  }
+  function refreshOverviewPlants() {
+    ovPlantLayer.clearLayers();
+    if (state.heatOn) return;
+    plants.filter(plantVisible).sort((a, b) => b.mw - a.mw).forEach((p) => ovPlantLayer.addLayer(ovMarkerFor(p)));
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-fly-plant]");
+    if (!b) return;
+    ov.closePopup();
+    flyToPlant(plants[+b.dataset.flyPlant]);
+  });
+
   function refreshPlants() {
     plantLayer.clearLayers();
     if (!$("#lyr-plants").checked) return;
@@ -338,7 +370,7 @@
     return lf;
   }
 
-  function plantPopup(p) {
+  function plantPopup(p, extra = "") {
     const t = TYPE_BY_KEY[p.type];
     const closed = p.status === "closed";
     const lf = fleetLoadFactors()[p.type];
@@ -364,6 +396,7 @@
         <tr><td>Location</td><td>${p.lat.toFixed(3)}, ${p.lon.toFixed(3)}</td></tr>
       </table>
       ${p.note ? `<div class="note">${esc(p.note)}</div>` : ""}
+      ${extra}
     </div>`;
   }
 
@@ -456,7 +489,7 @@
           <div class="ends"><span>${a.stops[0]}</span><span>${a.stops[a.stops.length - 1]}+ ${a.unit}</span></div><div class="note">Modelled (CAMS), interpolated between points.</div>`);
       }
     }
-    if (state.view === "explore" && $("#lyr-plants").checked) {
+    if ((state.view === "explore" && $("#lyr-plants").checked) || (state.view === "overview" && !state.heatOn)) {
       const shown = TYPES.filter((t) => state.types.has(t.key));
       parts.push(`<h3 style="margin-top:8px">Power stations <span class="muted">(size = capacity)</span></h3><div class="types">${shown.map((t) => `<span>${typeIcon(t.key, 18)}${t.label}</span>`).join("")}</div>`);
     }
@@ -774,6 +807,7 @@
       if (state.heatMode === "air" || $("#lyr-air").checked) ensureAir();
       $("#air-var").hidden = state.heatMode !== "air" && !$("#lyr-air").checked;
       (state.view === "overview" ? ovHex : exHex).update();
+      if (state.view === "overview") refreshOverviewPlants();
       refreshRegionLabels();
       if (state.view === "explore") { refreshPlants(); refreshViewStats(); }
       refreshAirLayer();

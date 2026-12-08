@@ -20,7 +20,7 @@ On phones, the buttons in the header open the panels as drawers instead.
 
 ## Heat map modes
 
-The heat map starts switched off. Turn it on with **Show heat map** in the filters panel, or with the layers button at the top of the tucked icon column.
+The heat map starts switched off. While it's off, the Overview shows every power station as a dot in its type's colour, sized by capacity. Turn it on with **Show heat map** in the filters panel, or with the layers button at the top of the tucked icon column.
 
 
 | Mode | Source | What it shows |
