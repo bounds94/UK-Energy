@@ -221,8 +221,9 @@
 
   // --- overview map: whole UK, fixed, no tiles
   const ov = L.map("map-overview", {
-    zoomControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false,
-    keyboard: false, touchZoom: false, zoomSnap: 0.05, attributionControl: true,
+    // a little movement allowed: zoom up to ~1.5 levels (about 3x) in and drag around the UK (limits set in fitOverview)
+    zoomControl: false, dragging: true, scrollWheelZoom: true, doubleClickZoom: true, boxZoom: false,
+    keyboard: true, touchZoom: true, inertia: false, zoomSnap: 0.05, zoomDelta: 0.5, wheelPxPerZoomLevel: 140, attributionControl: true,
   });
   ov.attributionControl.setPrefix(false).addAttribution("Coastline: Natural Earth");
   ov.createPane("land").style.zIndex = 300;
@@ -254,7 +255,33 @@
     const p = mapPad(10);
     return { maxWidth: 300, autoPanPaddingTopLeft: L.point(p.paddingTopLeft), autoPanPaddingBottomRight: L.point(p.paddingBottomRight) };
   }
-  const fitOverview = () => ov.fitBounds(UK_BOUNDS, mapPad(8));
+  // fit the UK into the space between the panels; the fitted zoom becomes the floor, with a little room to zoom in.
+  // If someone has zoomed or panned, leave their view alone unless they ask to reset.
+  let ovFit = null, ovMoved = false;
+  function fitOverview(force) {
+    if (ovMoved && !force) return;
+    const pad = mapPad(8);
+    const z = ov.getBoundsZoom(UK_BOUNDS, false, L.point(pad.paddingTopLeft).add(pad.paddingBottomRight));
+    ov.setMinZoom(z - 0.25);
+    ov.setMaxZoom(z + 1.5);
+    ov.fitBounds(UK_BOUNDS, { ...pad, animate: !!force, duration: 0.5 });
+    ovFit = { z: ov.getZoom(), pad };
+    ovMoved = false;
+    syncOvReset();
+  }
+  function syncOvReset() { const r = $("#ov-reset"); if (r) r.hidden = !ovMoved; }
+  ov.on("moveend", () => {
+    if (!ovFit) return;
+    // keep the middle of the view over the UK so it can't be dragged off into the sea
+    const c = ov.getCenter(), lim = UK_BOUNDS.pad(-0.12);
+    if (!lim.contains(c)) {
+      ov.panTo([Math.min(lim.getNorth(), Math.max(lim.getSouth(), c.lat)), Math.min(lim.getEast(), Math.max(lim.getWest(), c.lng))]);
+      return;
+    }
+    const fitted = ov.getBoundsZoom(UK_BOUNDS, false, L.point(ovFit.pad.paddingTopLeft).add(ovFit.pad.paddingBottomRight));
+    ovMoved = ov.getZoom() > fitted + 0.1 || !ov.getBounds().pad(0.02).contains(UK_BOUNDS);
+    syncOvReset();
+  });
   fitOverview();
 
   // --- explore map: pan & zoom to street level
@@ -883,6 +910,7 @@
     if (state.view === "explore") ex.fitBounds(regionInfo[id].bounds, mapPad(20));
     openRegionPopup(map, id, [regionInfo[id].lat, regionInfo[id].lon]);
   });
+  $("#ov-reset").addEventListener("click", () => fitOverview(true));
   $("#refresh").addEventListener("click", () => {
     const btn = $("#refresh");
     if (btn.classList.contains("spinning")) return;
@@ -980,5 +1008,5 @@
   setInterval(loadLive, 5 * 60 * 1000);
   setInterval(() => { if (state.data.air) { state.data.air = null; refreshAll(); } }, 30 * 60 * 1000);
   // shared with js/search.js (and handy for debugging in the console)
-  window.UKE.app = { state, plants, hexes, setView, flyToPlant, ex, popupOpts, nearestHex, fmt, fmtMW, esc, togglePanel, setSheet };
+  window.UKE.app = { state, plants, hexes, setView, flyToPlant, ex, ov, popupOpts, nearestHex, fmt, fmtMW, esc, togglePanel, setSheet };
 })();

@@ -55,8 +55,8 @@
     {
       target: visibleMapLabels, pad: 28,
       title: "The map",
-      body: "Each region shows its renewable share right now. Dots are power stations, sized by how much they can produce. Hover over or click a region or a dot for details.",
-      phoneBody: "Each region shows its renewable share right now. Dots are power stations, sized by how much they can produce. Tap a region or a dot for details; pinch to zoom.",
+      body: "Each region shows its renewable share right now. Dots are power stations, sized by how much they can produce. Hover over or click a region or a dot for details. Scroll to zoom in a little and drag to move around; <b>Whole UK</b> takes you back.",
+      phoneBody: "Each region shows its renewable share right now. Dots are power stations, sized by how much they can produce. Tap a region or a dot for details. Pinch to zoom in a little and drag to move around.",
     },
     {
       target: box("#legend-btn"), pad: 6,

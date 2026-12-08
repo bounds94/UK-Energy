@@ -127,6 +127,10 @@
     <section class="maps">
       <div id="map-overview" class="map" data-only="overview" aria-label="Overview map of the UK"></div>
       <div id="map-explore" class="map" data-only="explore" aria-label="Zoomable map of UK power stations"></div>
+      <button class="map-reset" id="ov-reset" data-only="overview" type="button" hidden aria-label="Reset the map to show the whole UK">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        Whole UK
+      </button>
       <div class="legend" id="legend"></div>
       <button class="fab" id="legend-btn" aria-pressed="false" aria-label="Show the map key" title="Map key">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="7" r="1.6"/><circle cx="5" cy="12" r="1.6"/><circle cx="5" cy="17" r="1.6"/><path d="M10 7h10M10 12h10M10 17h10"/></svg>

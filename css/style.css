@@ -658,6 +658,24 @@ body.show-legend .legend:not([hidden]) { display: block; }
   .leaflet-popup-content { min-width: 0; }
 }
 
+/* overview: "back to the whole UK" button, shown once you've zoomed or panned */
+.map-reset {
+  position: fixed; z-index: 900; bottom: calc(var(--gap) + 6px); left: 50%; transform: translateX(-50%);
+  display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 13px; cursor: pointer;
+  font: 600 12.5px/1 inherit; font-family: inherit; color: var(--ink);
+  background: var(--glass-strong); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+  border: 1px solid var(--glass-line); border-radius: 6px; box-shadow: var(--shadow);
+  animation: rise-in .25s var(--ease-out);
+  transition: background .18s, translate .18s var(--ease-out), scale .14s var(--ease-out), box-shadow .18s;
+}
+.map-reset[hidden] { display: none; }
+.map-reset svg { width: 15px; height: 15px; }
+.map-reset:hover { background: #fff; translate: 0 -1px; box-shadow: 0 6px 16px rgba(15,26,20,.16); }
+.map-reset:active { scale: .95; translate: 0 0; }
+@media (max-width: 900px) {
+  .map-reset { bottom: calc(var(--peek-h, 78px) + var(--gap)); }
+}
+
 /* ---------------------------------------------------------------- motion
    Small, quick movements only: things lift a touch on hover, press in when clicked,
    and menus and panel contents ease in. Uses the separate translate/scale properties
