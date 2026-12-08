@@ -245,7 +245,7 @@
       const bottom = ($("#sheet-peek").offsetHeight || 80) + gap;
       return { paddingTopLeft: [gap + extra / 2, top + extra / 2], paddingBottomRight: [gap + extra / 2, bottom + extra / 2] };
     }
-    const left = !narrow && !b.contains("hide-sidebar") ? $("#sidebar").offsetWidth + gap * 2 : gap;
+    const left = !narrow ? $("#sidebar").offsetWidth + gap * 2 : gap;
     const right = !narrow && !b.contains("hide-panel") ? $("#panel").offsetWidth + gap * 2 : gap;
     const top = $(".topbar").offsetHeight + $("#heatbar .heatbar-inner").offsetHeight + gap * 3;
     return { paddingTopLeft: [left + extra, top + extra], paddingBottomRight: [right + extra, gap + extra] };

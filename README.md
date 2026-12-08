@@ -28,12 +28,13 @@ Press `/` anywhere to jump to the search box.
 
 ## Panels
 
-Each floating panel has an arrow handle on its inner edge:
+Everything starts tucked away so the map gets the whole screen. Each floating panel has an arrow handle on its inner edge:
 
 - **Filters (left)** tuck into a slim column with one coloured icon per energy type. Click an icon to turn that type on or off. The top two buttons switch the heat map on or off and show every type again.
 - **Overview (right)** tucks away completely, leaving a labelled "Overview" handle at the screen edge.
+- **Key:** the colour key sits behind a small **Key** button at the bottom left.
 
-On phones, the buttons in the header open the panels as drawers instead.
+On phones, see "On a phone" below.
 
 ## On a phone
 

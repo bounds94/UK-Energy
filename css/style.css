@@ -557,7 +557,20 @@ body.hide-panel .heatbar { right: calc(var(--gap) + 48px); }
 /* ================================================================ phones & small tablets
    A floating search bar at the top, the overview as a pull-up bottom sheet, filters in a
    drawer, and the heat map and key as small floating buttons. */
-.sheet-peek, .drawer-head, .scrim, .fab, .tabs-mobile { display: none; }
+.sheet-peek, .drawer-head, .scrim, .tabs-mobile { display: none; }
+/* desktop: the key starts tucked away behind a small button bottom-left */
+.fab {
+  display: inline-flex; align-items: center; gap: 7px; position: fixed; z-index: 900; bottom: calc(var(--gap) + 6px);
+  left: calc(var(--sidebar-w) + var(--gap) * 2); height: 34px; padding: 0 12px; cursor: pointer; transition: left .28s;
+  font: 600 12.5px/1 inherit; font-family: inherit; color: var(--ink-2);
+  background: var(--glass-strong); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+  border: 1px solid var(--glass-line); border-radius: 6px; box-shadow: var(--shadow);
+}
+.fab::after { content: "Key"; }
+.fab svg { width: 16px; height: 16px; }
+.fab[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.legend { display: none; bottom: calc(var(--gap) + 48px); }
+body.show-legend .legend:not([hidden]) { display: block; }
 
 @media (max-width: 900px) {
   :root { --gap: 10px; --top-h: 50px; --sidebar-w: min(340px, calc(100vw - 44px)); }
@@ -630,6 +643,8 @@ body.hide-panel .heatbar { right: calc(var(--gap) + 48px); }
     border: 1px solid var(--glass-line); border-radius: 8px; box-shadow: var(--shadow);
   }
   .fab svg { width: 18px; height: 18px; }
+  .fab::after { content: none; }
+  .fab { left: auto; bottom: auto; }
   .fab[aria-pressed="true"] { background: var(--ink); color: #fff; }
   /* keep the key button out of the way of open menus and cards */
   body:has(#heat-menu:not([hidden])) .fab, body:has(.leaflet-popup) .fab { opacity: 0; pointer-events: none; }
