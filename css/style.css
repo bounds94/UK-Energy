@@ -676,6 +676,35 @@ body.show-legend .legend:not([hidden]) { display: block; }
   .map-reset { bottom: calc(var(--peek-h, 78px) + var(--gap)); }
 }
 
+/* overview: tip when you try to zoom past the limit */
+.zoom-tip {
+  position: fixed; z-index: 960; left: 50%; bottom: calc(var(--gap) + 52px); transform: translateX(-50%);
+  display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 14px; width: max-content; max-width: calc(100vw - 2 * var(--gap));
+  background: rgba(255,255,255,.96); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+  border: 1px solid var(--glass-line); border-radius: 10px; box-shadow: 0 16px 40px rgba(15,26,20,.22);
+  animation: tip-in .32s var(--ease-spring);
+}
+.zoom-tip[hidden] { display: none; }
+@keyframes tip-in { from { opacity: 0; translate: 0 12px; scale: .96; } to { opacity: 1; translate: 0 0; scale: 1; } }
+.zt-icon { width: 30px; height: 30px; padding: 6px; flex: none; border-radius: 50%; background: var(--accent-soft); color: var(--accent); }
+.zt-text { display: grid; gap: 1px; min-width: 0; }
+.zt-text b { font-size: 13px; font-weight: 650; }
+.zt-text span { font-size: 12px; color: var(--ink-2); }
+.zt-go {
+  flex: none; font: inherit; font-size: 12.5px; font-weight: 650; border: 0; border-radius: 6px; padding: 8px 12px; cursor: pointer;
+  background: var(--ink); color: #fff; transition: background .18s, translate .18s var(--ease-out), scale .14s var(--ease-out), box-shadow .18s;
+}
+.zt-go:hover { background: #000; translate: 0 -1px; box-shadow: 0 6px 14px rgba(15,26,20,.2); }
+.zt-go:active { scale: .95; translate: 0 0; }
+.zt-close { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border: 0; border-radius: 6px; background: transparent; color: var(--ink-3); cursor: pointer; padding: 0; }
+.zt-close:hover { background: var(--well); color: var(--ink); }
+.zt-close svg { width: 14px; height: 14px; }
+@media (max-width: 900px) {
+  .zoom-tip { bottom: calc(var(--peek-h, 78px) + var(--gap) + 48px); flex-wrap: wrap; width: calc(100vw - 2 * var(--gap)); }
+  .zt-text { flex: 1; }
+  .zt-go { order: 3; width: 100%; }
+}
+
 /* ---------------------------------------------------------------- motion
    Small, quick movements only: things lift a touch on hover, press in when clicked,
    and menus and panel contents ease in. Uses the separate translate/scale properties

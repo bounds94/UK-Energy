@@ -911,6 +911,39 @@
     openRegionPopup(map, id, [regionInfo[id].lat, regionInfo[id].lon]);
   });
   $("#ov-reset").addEventListener("click", () => fitOverview(true));
+
+  // ---- overview: trying to zoom past the limit suggests Explore for a closer look
+  const zoomTip = $("#zoom-tip");
+  let tipHideT = null, tipQuietUntil = 0, pinchStart = 0;
+  const ovAtMax = () => ov.getZoom() >= ov.getMaxZoom() - 0.02;
+  function showZoomTip() {
+    if (state.view !== "overview" || Date.now() < tipQuietUntil || !zoomTip.hidden) return;
+    zoomTip.hidden = false;
+    clearTimeout(tipHideT);
+    tipHideT = setTimeout(hideZoomTip, 7000);
+  }
+  function hideZoomTip() {
+    if (zoomTip.hidden) return;
+    zoomTip.hidden = true;
+    tipQuietUntil = Date.now() + 20000; // don't nag: stay quiet for a bit after it goes
+  }
+  const ovEl = $("#map-overview");
+  ovEl.addEventListener("wheel", (e) => { if (e.deltaY < 0 && ovAtMax()) showZoomTip(); }, { passive: true });
+  ovEl.addEventListener("dblclick", () => { if (ovAtMax()) showZoomTip(); });
+  ovEl.addEventListener("keydown", (e) => { if ((e.key === "+" || e.key === "=") && ovAtMax()) showZoomTip(); });
+  const touchGap = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  ovEl.addEventListener("touchstart", (e) => { if (e.touches.length === 2) pinchStart = touchGap(e.touches); }, { passive: true });
+  ovEl.addEventListener("touchmove", (e) => {
+    if (e.touches.length === 2 && pinchStart && touchGap(e.touches) > pinchStart * 1.15 && ovAtMax()) showZoomTip();
+  }, { passive: true });
+  $("#zoom-tip-close").addEventListener("click", hideZoomTip);
+  $("#zoom-tip-go").addEventListener("click", () => {
+    // open Explore over the same spot, a step closer than the overview allows
+    const c = ov.getCenter(), z = Math.round(ov.getZoom()) + 1;
+    hideZoomTip();
+    setView("explore");
+    ex.setView(c, z, { animate: false });
+  });
   $("#refresh").addEventListener("click", () => {
     const btn = $("#refresh");
     if (btn.classList.contains("spinning")) return;

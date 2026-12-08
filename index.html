@@ -131,6 +131,12 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
         Whole UK
       </button>
+      <div class="zoom-tip" id="zoom-tip" data-only="overview" role="status" hidden>
+        <svg class="zt-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/></svg>
+        <div class="zt-text"><b>That's as close as the overview goes</b><span>Explore map zooms right down to street level.</span></div>
+        <button type="button" class="zt-go" id="zoom-tip-go">Open Explore here</button>
+        <button type="button" class="zt-close" id="zoom-tip-close" aria-label="Dismiss tip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
       <div class="legend" id="legend"></div>
       <button class="fab" id="legend-btn" aria-pressed="false" aria-label="Show the map key" title="Map key">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="7" r="1.6"/><circle cx="5" cy="12" r="1.6"/><circle cx="5" cy="17" r="1.6"/><path d="M10 7h10M10 12h10M10 17h10"/></svg>

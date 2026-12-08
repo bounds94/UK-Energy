@@ -10,7 +10,7 @@ A short tour starts every time the page loads. The page is softly blurred and di
 
 ## Two views
 
-- **Overview**: the whole UK at a glance. A hexagon heat map shows each region's live **green vs fossil** generation share. Click a region for its full mix. Scroll or pinch to zoom in a little (up to about 3x) and drag to move around; **Whole UK** puts it back.
+- **Overview**: the whole UK at a glance. A hexagon heat map shows each region's live **green vs fossil** generation share. Click a region for its full mix. Scroll or pinch to zoom in a little (up to about 3x) and drag to move around; **Whole UK** puts it back. Try to zoom further and a tip offers to open **Explore** at the same spot.
 - **Explore map**: pan and zoom from the whole country down to street level. It shows about 2,750 power stations, sized by capacity and coloured by type. Click any site for its details and an estimate of its output right now.
 
 ## Search
