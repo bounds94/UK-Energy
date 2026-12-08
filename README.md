@@ -1,0 +1,73 @@
+# UK Energy Map
+
+An interactive map of where the UK's electricity comes from: every power station, a live picture of how green or fossil-heavy each region is right now, live output figures, carbon intensity and air pollution.
+
+## Two views
+
+- **Overview**: the whole UK at a glance. A hexagon heat map shows each region's live **green vs fossil** generation share. Click a region for its full mix.
+- **Explore map**: pan and zoom from the whole country down to street level. It shows about 2,750 power stations, sized by capacity and coloured by type. Click any site for its details and an estimate of its output right now.
+
+## Heat map modes
+
+| Mode | Source | What it shows |
+|---|---|---|
+| Live: green vs fossil | NESO Carbon Intensity API (regional) | green ÷ (green + fossil) for each of the 14 GB regions, every 30 min |
+| Installed: green vs fossil capacity | Power station data | Capacity-weighted share of green vs fossil plants nearby (Gaussian smoothing, about 18 km) |
+| Live: carbon intensity | NESO Carbon Intensity API | gCO₂/kWh by region |
+| Live: air pollution | Open-Meteo (CAMS model) | NO₂, PM2.5, PM10, ozone, SO₂ or the European AQI, interpolated across the map |
+
+The energy-type filters apply to everything: the plants, the installed-capacity heat map and the live regional share. For example, untick gas to see the share without it.
+
+## Colours
+
+The green energy types are shades of green: offshore wind, onshore wind, solar, biomass, and wave & tidal. **Hydro is blue.** Nuclear is yellow, coal is black, and the other fossil fuels are shades of red: gas, oil, gas CHP, and energy from waste. Storage uses light blue and purple.
+
+## Live insights panel
+
+- Renewable share and carbon intensity right now
+- The national generation mix
+- Auto-generated insights: biggest source, renewables vs fossil, cleanest and dirtiest region, the last 24 h compared with now, and interconnector flows
+- Live output in MW by fuel (Elexon), plus energy over the last 24 h in GWh
+- Charts of the last 24 h: generation by fuel, and carbon intensity
+- A regional ranking you can click
+- In the Explore view: the capacity in the area you're looking at, and the largest plants in it
+
+## Running it
+
+It's a static site with no build step and no API keys. Open `index.html` in a browser, or serve the folder:
+
+```sh
+python3 -m http.server 8000   # then open http://localhost:8000
+```
+
+It needs internet access for the map tiles and live APIs. If a live source is unavailable, the app says so and keeps working with the rest (the heat map falls back to installed capacity).
+
+## Data and caveats
+
+- **Power stations:** [WRI Global Power Plant Database](https://datasets.wri.org/dataset/globalpowerplantdatabase) v1.3 (CC BY 4.0). It is current to about 2021. `scripts/source/corrections.json` marks closures (all coal, Dungeness B, Hinkley Point B, Hunterston B), converts Drax to biomass, and adds major newer sites (Hornsea 2, Moray East/West, Seagreen, Triton Knoll, Neart na Gaoithe, Dogger Bank A, Viking, Keadby 2 and others) at approximate positions. Small and rooftop solar is largely missing.
+- **Region borders** are approximate. Each map cell is assigned to the nearest of a set of seed points per DNO licence area (`REGION_SEEDS` in the build script).
+- **Live output (MW)** from Elexon only covers transmission-metered generation, so most solar and small wind is missing. The per-plant "output now" is an estimate: the plant's capacity × its fleet's current load factor.
+- **Northern Ireland** is on the map but isn't covered by the GB live regional data.
+- Air quality figures are modelled (CAMS European forecast), not station measurements.
+
+## Rebuilding the data
+
+```sh
+python3 scripts/build_data.py
+```
+
+This regenerates `data/plants.js`, `data/land.js` and `data/hexes.js` from `scripts/source/`.
+
+## Project layout
+
+```
+index.html          page layout
+css/style.css
+js/config.js        energy types, colours, regions, API endpoints
+js/live.js          live data fetchers (Carbon Intensity, Elexon, Open-Meteo)
+js/charts.js        small SVG charts with hover tooltips
+js/app.js           maps, heat maps, filters, panels
+data/               generated data (do not edit by hand)
+scripts/            data build script and source data
+vendor/leaflet/     Leaflet 1.9.4 (BSD-2-Clause)
+```

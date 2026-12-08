@@ -1,0 +1,27 @@
+{
+  "_comment": "Hand corrections to the WRI Global Power Plant Database (data to ~2021). Status changes reflect publicly reported closures/conversions. Added plants use approximate centre points.",
+  "drop": ["Hywind 2"],
+  "overrides": {
+    "Drax": {"fuel": "Biomass", "mw": 2595, "note": "Four units converted from coal to biomass; last coal units closed 2023."},
+    "Drax GT": {"status": "closed", "note": "Gas turbines at Drax; status uncertain."},
+    "Dungeness B": {"status": "closed", "note": "Stopped generating 2021."},
+    "Hinkley Point B": {"status": "closed", "note": "Stopped generating Aug 2022."},
+    "Hunterston B": {"status": "closed", "note": "Stopped generating Jan 2022."},
+    "EFDA JJET Fusion Flywheel": {"status": "closed", "note": "JET fusion experiment ended Dec 2023."},
+    "Ratcliffe": {"status": "closed", "note": "The UK's last coal power station; closed 30 Sep 2024."},
+    "Ratcliffe GT": {"status": "closed", "note": "Closed with Ratcliffe coal station, 2024."}
+  },
+  "additions": [
+    {"name": "Hornsea 2", "fuel": "WindOffshore", "mw": 1386, "lat": 53.88, "lon": 1.79, "year": 2022},
+    {"name": "East Anglia ONE", "fuel": "WindOffshore", "mw": 714, "lat": 52.23, "lon": 2.49, "year": 2020},
+    {"name": "Moray East", "fuel": "WindOffshore", "mw": 950, "lat": 58.19, "lon": -2.72, "year": 2022},
+    {"name": "Moray West", "fuel": "WindOffshore", "mw": 882, "lat": 58.10, "lon": -3.05, "year": 2025},
+    {"name": "Triton Knoll", "fuel": "WindOffshore", "mw": 857, "lat": 53.50, "lon": 0.80, "year": 2022},
+    {"name": "Seagreen", "fuel": "WindOffshore", "mw": 1075, "lat": 56.58, "lon": -1.76, "year": 2023},
+    {"name": "Neart na Gaoithe", "fuel": "WindOffshore", "mw": 450, "lat": 56.27, "lon": -2.32, "year": 2024},
+    {"name": "Kincardine (floating)", "fuel": "WindOffshore", "mw": 50, "lat": 57.00, "lon": -1.85, "year": 2021},
+    {"name": "Dogger Bank A", "fuel": "WindOffshore", "mw": 1200, "lat": 54.75, "lon": 1.95, "year": 2025, "note": "Commissioning in phases."},
+    {"name": "Viking Wind Farm", "fuel": "WindOnshore", "mw": 443, "lat": 60.30, "lon": -1.30, "year": 2024},
+    {"name": "Keadby 2", "fuel": "Gas", "mw": 893, "lat": 53.596, "lon": -0.752, "year": 2023}
+  ]
+}

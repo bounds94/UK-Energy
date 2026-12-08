@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UK Energy Map</title>
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-view="overview">
+  <header class="topbar">
+    <button class="icon-btn" id="toggle-sidebar" aria-label="Show or hide filters" title="Filters">☰</button>
+    <h1>UK Energy Map</h1>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-view="overview" aria-selected="true">Overview</button>
+      <button role="tab" data-view="explore" aria-selected="false">Explore map</button>
+    </nav>
+    <div class="status" id="status" aria-live="polite">Loading live data…</div>
+    <button class="icon-btn" id="refresh" title="Refresh live data" aria-label="Refresh live data">⟳</button>
+    <button class="icon-btn" id="toggle-panel" aria-label="Show or hide live insights" title="Live insights">◧</button>
+  </header>
+
+  <main class="layout">
+    <!-- Left: layers, overlays and filters -->
+    <aside class="sidebar" id="sidebar">
+      <section>
+        <h2>Heat map</h2>
+        <label class="switch"><input type="checkbox" id="heat-on" checked /> Show heat map</label>
+        <select id="heat-mode" aria-label="Heat map data">
+          <option value="live_green">Live: green vs fossil (by region)</option>
+          <option value="capacity_green">Installed: green vs fossil capacity</option>
+          <option value="intensity">Live: carbon intensity (gCO₂/kWh)</option>
+          <option value="air">Live: air pollution</option>
+        </select>
+        <select id="air-var" aria-label="Pollutant" hidden></select>
+        <label class="row">Opacity <input type="range" id="heat-opacity" min="0.1" max="1" step="0.05" value="0.75" /></label>
+        <label class="switch"><input type="checkbox" id="nuclear-green" /> Count nuclear as green (low-carbon)</label>
+      </section>
+
+      <section data-only="explore">
+        <h2>Overlays</h2>
+        <label class="switch"><input type="checkbox" id="lyr-plants" checked /> Power stations</label>
+        <label class="switch"><input type="checkbox" id="lyr-regions" /> Region labels</label>
+        <label class="switch"><input type="checkbox" id="lyr-air" /> Air quality readings</label>
+        <label class="row">Base map
+          <select id="basemap">
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+            <option value="osm">Streets</option>
+            <option value="satellite">Satellite</option>
+          </select>
+        </label>
+      </section>
+
+      <section>
+        <h2>Energy types</h2>
+        <div class="quick">
+          <button data-group="all">All</button>
+          <button data-group="renewable">Green only</button>
+          <button data-group="fossil">Fossil only</button>
+          <button data-group="none">None</button>
+        </div>
+        <div id="type-filters"></div>
+      </section>
+
+      <section>
+        <h2>Plants</h2>
+        <label class="row">Min. size <output id="min-mw-out">0 MW</output></label>
+        <input type="range" id="min-mw" min="0" max="7" step="1" value="0" aria-label="Minimum plant size" />
+        <label class="switch"><input type="checkbox" id="show-closed" /> Include closed plants</label>
+        <div data-only="explore" class="search">
+          <input type="search" id="search" placeholder="Find a power station…" autocomplete="off" aria-label="Find a power station" />
+          <ul id="search-results" role="listbox"></ul>
+        </div>
+      </section>
+
+      <section class="about">
+        <h2>About the data</h2>
+        <p>Live mix and carbon intensity: <a href="https://carbonintensity.org.uk" target="_blank" rel="noopener">NESO Carbon Intensity API</a>.
+          Live output (MW): <a href="https://bmrs.elexon.co.uk" target="_blank" rel="noopener">Elexon BMRS</a> (transmission-metered; excludes most solar and small wind).
+          Air quality: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> (CAMS model).
+          Power stations: <a href="https://datasets.wri.org/dataset/globalpowerplantdatabase" target="_blank" rel="noopener">WRI Global Power Plant Database</a> (data to ~2021) with corrections for closures and major newer sites.
+          Region borders are approximate. Northern Ireland is not covered by the live regional data.</p>
+      </section>
+    </aside>
+
+    <!-- Centre: the two map views -->
+    <section class="maps">
+      <div id="map-overview" class="map" data-only="overview" aria-label="Overview map of the UK"></div>
+      <div id="map-explore" class="map" data-only="explore" aria-label="Zoomable map of UK power stations"></div>
+      <div class="legend" id="legend"></div>
+    </section>
+
+    <!-- Right: live insights -->
+    <aside class="panel" id="panel">
+      <section class="hero">
+        <div>
+          <div class="kicker">Great Britain, right now</div>
+          <div class="big"><span id="green-pct">–</span><small>% green</small></div>
+          <div class="sub" id="hero-sub">Waiting for live data…</div>
+        </div>
+        <div class="ci">
+          <div class="kicker">Carbon intensity</div>
+          <div class="big"><span id="ci-value">–</span><small>g/kWh</small></div>
+          <div class="sub" id="ci-index"></div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Generation mix</h2>
+        <div class="stackbar" id="mix-bar" role="img"></div>
+        <ul class="mix-list" id="mix-list"></ul>
+      </section>
+
+      <section>
+        <h2>Insights</h2>
+        <ul class="insights" id="insights"><li>Loading…</li></ul>
+      </section>
+
+      <section data-only="explore">
+        <h2>In this view</h2>
+        <div id="view-stats" class="view-stats"></div>
+      </section>
+
+      <section>
+        <h2>Live output <span class="muted" id="mw-time"></span></h2>
+        <div id="mw-list" class="mw-list"><p class="muted">Loading…</p></div>
+      </section>
+
+      <section>
+        <h2>Last 24 hours</h2>
+        <div class="chart" id="gen-chart"></div>
+        <div class="chart" id="ci-chart"></div>
+      </section>
+
+      <section>
+        <h2>Regions</h2>
+        <div class="seg" role="group" aria-label="Sort regions">
+          <button data-sort="green" aria-pressed="true">Greenest</button>
+          <button data-sort="intensity" aria-pressed="false">Carbon intensity</button>
+        </div>
+        <ol class="region-list" id="region-list"></ol>
+      </section>
+    </aside>
+  </main>
+  <div class="tooltip" id="tooltip" hidden></div>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="data/plants.js"></script>
+  <script src="data/land.js"></script>
+  <script src="data/hexes.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/live.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
