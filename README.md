@@ -35,6 +35,15 @@ Each floating panel has an arrow handle on its inner edge:
 
 On phones, the buttons in the header open the panels as drawers instead.
 
+## On a phone
+
+The phone layout keeps the map clear and puts everything else one tap away:
+
+- **Top:** a floating search bar. The ☰ button opens filters and layers in a drawer.
+- **Bottom:** a sheet showing "% renewable · g/kWh" and the Overview / Explore switch. Tap or swipe it up for the full panel; tapping the map drops it back down.
+- **Top right:** the compact heat-map button and a **key** button that shows the legend only when you want it.
+- The zoom buttons are hidden (pinch to zoom). Region labels show only the percentage.
+
 ## Heat map modes
 
 The heat map starts switched off. While it's off, the Overview shows every power station as a dot in its type's colour, sized by capacity. Above the map is a compact **Heat map** control: the main button turns it on or off, and the small dropdown next to it chooses what it shows. Picking a type also switches the heat map on. The layers button at the top of the tucked icon column toggles it too. Opacity and "count nuclear as green" are under *Heat map settings* in the filters panel.

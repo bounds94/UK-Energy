@@ -240,6 +240,11 @@
     const gap = parseFloat(cs.getPropertyValue("--gap")) || 14;
     const narrow = window.matchMedia("(max-width: 900px)").matches;
     const b = document.body.classList;
+    if (narrow) {
+      const top = $(".topbar").offsetHeight + $("#heatbar .heatbar-inner").offsetHeight + gap * 3;
+      const bottom = ($("#sheet-peek").offsetHeight || 80) + gap;
+      return { paddingTopLeft: [gap + extra / 2, top + extra / 2], paddingBottomRight: [gap + extra / 2, bottom + extra / 2] };
+    }
     const left = !narrow && !b.contains("hide-sidebar") ? $("#sidebar").offsetWidth + gap * 2 : gap;
     const right = !narrow && !b.contains("hide-panel") ? $("#panel").offsetWidth + gap * 2 : gap;
     const top = $(".topbar").offsetHeight + $("#heatbar .heatbar-inner").offsetHeight + gap * 3;
@@ -448,7 +453,7 @@
       if (val) {
         ovLabels.addLayer(L.marker([info.lat, info.lon], {
           pane: "labels", interactive: false,
-          icon: L.divIcon({ className: "region-label overview-label", html: `${short}<br><b>${val}</b>`, iconSize: [110, 30], iconAnchor: [55, 15] }),
+          icon: L.divIcon({ className: "region-label overview-label", html: `<span class="rl-name">${short}<br></span><b>${val}</b>`, iconSize: [110, 30], iconAnchor: [55, 15] }),
         }));
       }
       const s = r && mixGreenShare(r.mix, false);
@@ -617,6 +622,7 @@
       const m = mix.mix;
       const ren = (m.wind || 0) + (m.solar || 0) + (m.hydro || 0) + (m.biomass || 0);
       $("#green-pct").textContent = fmt(ren);
+      $("#peek-green").textContent = fmt(ren);
       const fossil = (m.gas || 0) + (m.coal || 0) + (m.oil || 0);
       $("#hero-sub").innerHTML = `Low-carbon including nuclear: <b>${fmt(ren + (m.nuclear || 0))}%</b> · Fossil: <b>${fmt(fossil)}%</b>`;
       // fixed order (renewables, nuclear, fossil, other) so colours never shuffle between updates
@@ -639,6 +645,7 @@
     if (intensity) {
       const v = intensity.actual ?? intensity.forecast;
       $("#ci-value").textContent = fmt(v);
+      $("#peek-ci").textContent = fmt(v);
       $("#ci-index").innerHTML = `<span class="badge" style="background:${ciScale(v)};color:${v > 180 ? "#fff" : "#1c1f1d"}">${esc(intensity.index)}</span> ${intensity.actual == null ? "forecast" : "measured"}`;
     }
 
@@ -809,6 +816,7 @@
     if (state.view === v) return;
     state.view = v;
     document.body.dataset.view = v;
+    setSheet(false);
     $$(".tabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.view === v));
     history.replaceState(null, "", "#" + v);
     // the container is visible now (layout is forced by invalidateSize), so size the map synchronously
@@ -910,6 +918,38 @@
   $("#toggle-sidebar").addEventListener("click", () => togglePanel("sidebar"));
   $("#toggle-panel").addEventListener("click", () => togglePanel("panel"));
   $("#handle-sidebar").addEventListener("click", () => togglePanel("sidebar"));
+
+  // ---- phones: bottom sheet for the overview panel, drawer for filters, legend on demand
+  function setSheet(open) {
+    document.body.classList.toggle("sheet-open", open);
+    $("#peek-summary").setAttribute("aria-expanded", open);
+    if (!open) $("#panel").scrollTop = 0;
+    else setTimeout(renderPanel, 320); // charts measure their width once visible
+  }
+  $("#peek-summary").addEventListener("click", () => setSheet(!document.body.classList.contains("sheet-open")));
+  let dragY = null;
+  $("#sheet-peek").addEventListener("touchstart", (e) => { dragY = e.touches[0].clientY; }, { passive: true });
+  $("#sheet-peek").addEventListener("touchend", (e) => {
+    if (dragY == null) return;
+    const dy = e.changedTouches[0].clientY - dragY;
+    dragY = null;
+    if (dy < -30) setSheet(true);
+    else if (dy > 30) setSheet(false);
+  });
+  const closeDrawer = () => { document.body.classList.remove("show-sidebar"); syncToggles(); };
+  $("#drawer-close").addEventListener("click", closeDrawer);
+  $("#scrim").addEventListener("click", closeDrawer);
+  $("#legend-btn").addEventListener("click", () => {
+    const on = document.body.classList.toggle("show-legend");
+    $("#legend-btn").setAttribute("aria-pressed", on);
+  });
+  // the map leaves room for exactly the sheet's visible strip
+  const measurePeek = () => document.documentElement.style.setProperty("--peek-h", ($("#sheet-peek").offsetHeight || 78) + "px");
+  measurePeek();
+  window.addEventListener("resize", measurePeek);
+  // tapping the map tucks the sheet back down
+  ov.on("click", () => setSheet(false));
+  ex.on("click", () => setSheet(false));
   $("#handle-panel").addEventListener("click", () => togglePanel("panel"));
   // range sliders show their filled portion
   const paintRange = (r) => r.style.setProperty("--fill", ((r.value - r.min) / (r.max - r.min)) * 100 + "%");

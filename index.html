@@ -39,6 +39,9 @@
       <!-- tucked state: one coloured icon per energy type -->
       <nav class="sidebar-rail" id="rail" aria-label="Energy type filters (compact)"></nav>
       <div class="sidebar-full">
+      <div class="drawer-head"><b>Filters & layers</b>
+        <button class="icon-btn" id="drawer-close" aria-label="Close filters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
       <section>
         <h2>Heat map settings</h2>
         <label class="row">Opacity <input type="range" id="heat-opacity" min="0.1" max="1" step="0.05" value="0.75" /></label>
@@ -121,10 +124,27 @@
       <div id="map-overview" class="map" data-only="overview" aria-label="Overview map of the UK"></div>
       <div id="map-explore" class="map" data-only="explore" aria-label="Zoomable map of UK power stations"></div>
       <div class="legend" id="legend"></div>
+      <button class="fab" id="legend-btn" aria-pressed="false" aria-label="Show the map key" title="Map key">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="7" r="1.6"/><circle cx="5" cy="12" r="1.6"/><circle cx="5" cy="17" r="1.6"/><path d="M10 7h10M10 12h10M10 17h10"/></svg>
+      </button>
+      <div class="scrim" id="scrim"></div>
     </section>
 
     <!-- Right: live insights -->
     <aside class="panel" id="panel">
+      <div class="sheet-peek" id="sheet-peek">
+        <div class="grabber" aria-hidden="true"></div>
+        <div class="peek-row">
+          <button class="peek-summary" id="peek-summary" aria-expanded="false" aria-controls="panel" aria-label="Show live stats">
+            <span><b id="peek-green">–</b>% renewable</span><span class="sep" aria-hidden="true">·</span><span><b id="peek-ci">–</b> g/kWh</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>
+          </button>
+          <nav class="tabs tabs-mobile" role="tablist" aria-label="View">
+            <button role="tab" data-view="overview" aria-selected="true">Overview</button>
+            <button role="tab" data-view="explore" aria-selected="false">Explore</button>
+          </nav>
+        </div>
+      </div>
       <section class="hero">
         <div class="stat green">
           <div class="kicker">Renewable now</div>
