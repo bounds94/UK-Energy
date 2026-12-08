@@ -462,3 +462,39 @@ body.hide-panel #handle-panel { width: 34px; height: 76px; margin-top: -38px; co
 .tooltip .tt-head { font-weight: 650; margin-bottom: 4px; }
 .tooltip .tt-row { display: flex; align-items: center; gap: 6px; }
 .tooltip .tt-row b { margin-left: auto; padding-left: 12px; font-variant-numeric: tabular-nums; }
+
+/* ---------------------------------------------------------------- heat map toolbar (centred above the map) */
+.heatbar {
+  position: fixed; z-index: 950; top: calc(var(--top-h) + var(--gap) * 2);
+  left: calc(var(--sidebar-w) + var(--gap) * 2 + 40px); right: calc(var(--panel-w) + var(--gap) * 2 + 40px);
+  display: flex; justify-content: center; pointer-events: none; transition: left .28s, right .28s;
+}
+body.hide-panel .heatbar { right: calc(var(--gap) + 48px); }
+.heatbar-inner {
+  pointer-events: auto; display: flex; align-items: center; gap: 6px; padding: 5px; max-width: 100%;
+  background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+  border: 1px solid var(--glass-line); box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,.6); border-radius: 8px;
+}
+.heat-toggle {
+  display: inline-flex; align-items: center; gap: 8px; border: 0; cursor: pointer; font: inherit; font-size: 13px; font-weight: 650;
+  padding: 8px 12px; border-radius: 5px; background: var(--ink); color: #fff; white-space: nowrap; transition: background .15s;
+}
+.heat-toggle svg { width: 17px; height: 17px; }
+.heat-toggle .state { font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 3px; background: rgba(255,255,255,.18); }
+.heat-toggle[aria-pressed="true"] { background: var(--accent); }
+.heat-toggle[aria-pressed="true"] .state { background: rgba(255,255,255,.25); }
+.heat-modes { display: flex; gap: 2px; background: var(--well); padding: 3px; border-radius: 6px; }
+.heat-modes button {
+  border: 0; background: transparent; font: inherit; font-size: 12.5px; font-weight: 550; color: var(--ink-2);
+  padding: 6px 10px; border-radius: 4px; cursor: pointer; white-space: nowrap; transition: background .15s, color .15s;
+}
+.heat-modes button:hover { color: var(--ink); background: rgba(255,255,255,.6); }
+.heatbar:not(.on) .heat-modes button { color: var(--ink-3); }
+.heat-modes button[aria-checked="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(15,26,20,.14); }
+.heatbar-inner select { width: auto; margin: 0; padding-top: 6px; padding-bottom: 6px; font-size: 12.5px; }
+@media (max-width: 1300px) { .heat-modes button { padding: 6px 7px; font-size: 12px; } }
+@media (max-width: 900px) {
+  .heatbar, body.hide-panel .heatbar { left: var(--gap); right: var(--gap); }
+  .heatbar-inner { overflow-x: auto; scrollbar-width: none; }
+  .heat-toggle span:not(.state) { display: none; }
+}

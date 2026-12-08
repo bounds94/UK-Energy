@@ -242,7 +242,7 @@
     const b = document.body.classList;
     const left = !narrow && !b.contains("hide-sidebar") ? $("#sidebar").offsetWidth + gap * 2 : gap;
     const right = !narrow && !b.contains("hide-panel") ? $("#panel").offsetWidth + gap * 2 : gap;
-    const top = $(".topbar").offsetHeight + gap * 2;
+    const top = $(".topbar").offsetHeight + $("#heatbar .heatbar-inner").offsetHeight + gap * 3;
     return { paddingTopLeft: [left + extra, top + extra], paddingBottomRight: [right + extra, gap + extra] };
   }
   function popupOpts() {
@@ -543,16 +543,22 @@
         state.types = new Set(TYPES.map((t) => t.key));
       } else if (b.dataset.rail === "heat") {
         state.heatOn = !state.heatOn;
-        $("#heat-on").checked = state.heatOn;
       }
       syncFilterChecks();
       refreshAll();
     });
   }
+  function syncHeatBar() {
+    $("#heat-btn").setAttribute("aria-pressed", state.heatOn);
+    $("#heat-state").textContent = state.heatOn ? "On" : "Off";
+    $("#heatbar").classList.toggle("on", state.heatOn);
+    $$("[data-heat-mode]").forEach((b) => b.setAttribute("aria-checked", state.heatOn && b.dataset.heatMode === state.heatMode));
+  }
   function syncFilterChecks() {
     $$("#rail [data-rail-type]").forEach((b) => b.setAttribute("aria-pressed", state.types.has(b.dataset.railType)));
     const heatBtn = $('#rail [data-rail="heat"]');
     if (heatBtn) heatBtn.setAttribute("aria-pressed", state.heatOn);
+    syncHeatBar();
     $$("#type-filters [data-type]").forEach((c) => (c.checked = state.types.has(c.dataset.type)));
     $$("#type-filters [data-grp]").forEach((c) => {
       const ts = TYPES.filter((t) => t.group === c.dataset.grp);
@@ -766,7 +772,7 @@
     // without live regional data, fall back to installed capacity so the heat map still means something
     if (!regional && state.heatMode !== "capacity_green" && state.heatMode !== "air") {
       state.heatMode = "capacity_green";
-      $("#heat-mode").value = "capacity_green";
+      syncHeatBar();
     }
     const when = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
     $("#status").textContent = missing.length ? `Live data partly unavailable (${missing.join(", ")}) · ${when}` : `Live · updated ${when}`;
@@ -805,7 +811,7 @@
     requestAnimationFrame(() => {
       refreshQueued = false;
       if (state.heatMode === "air" || $("#lyr-air").checked) ensureAir();
-      $("#air-var").hidden = state.heatMode !== "air" && !$("#lyr-air").checked;
+      $("#air-var").hidden = !(state.heatOn && state.heatMode === "air") && !(state.view === "explore" && $("#lyr-air").checked);
       (state.view === "overview" ? ovHex : exHex).update();
       if (state.view === "overview") refreshOverviewPlants();
       refreshRegionLabels();
@@ -835,8 +841,14 @@
   buildRail();
   syncFilterChecks();
   $$(".tabs button").forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
-  $("#heat-on").addEventListener("change", (e) => { state.heatOn = e.target.checked; syncFilterChecks(); refreshAll(); });
-  $("#heat-mode").addEventListener("change", (e) => { state.heatMode = e.target.value; refreshAll(); });
+  // central heat map toolbar: the main button toggles; picking a type also switches the heat map on
+  $("#heat-btn").addEventListener("click", () => { state.heatOn = !state.heatOn; syncFilterChecks(); refreshAll(); });
+  $$("[data-heat-mode]").forEach((b) => b.addEventListener("click", () => {
+    if (state.heatOn && state.heatMode === b.dataset.heatMode) state.heatOn = false; // clicking the active type turns it off
+    else { state.heatOn = true; state.heatMode = b.dataset.heatMode; }
+    syncFilterChecks();
+    refreshAll();
+  }));
   $("#air-var").addEventListener("change", (e) => { state.airVar = e.target.value; refreshAll(); });
   $("#heat-opacity").addEventListener("input", (e) => { state.opacity = +e.target.value; refreshAll(); });
   $("#nuclear-green").addEventListener("change", (e) => { state.nuclearGreen = e.target.checked; refreshAll(); });
