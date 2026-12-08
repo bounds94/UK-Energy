@@ -203,7 +203,7 @@
           if (s) charts.showTip(s.text, e.originalEvent);
         });
         poly.on("mouseout", charts.hideTip);
-        poly.on("click", (e) => openRegionPopup(map, poly._hex.region, e.latlng));
+        poly.on("click", (e) => { charts.hideTip(); openRegionPopup(map, poly._hex.region, e.latlng); });
       });
     }
     return {
@@ -228,12 +228,27 @@
   ov.createPane("land").style.zIndex = 300;
   ov.createPane("hex").style.zIndex = 350;
   ov.createPane("labels").style.zIndex = 650;
-  L.geoJSON(window.UKE_LAND, { pane: "land", interactive: false, style: { color: "#9aa39d", weight: 0.8, fillColor: "#f4f4f0", fillOpacity: 1 } }).addTo(ov);
+  L.geoJSON(window.UKE_LAND, { pane: "land", interactive: false, style: { color: "#8d9a93", weight: 0.8, fillColor: "#ffffff", fillOpacity: 0.7 } }).addTo(ov);
   const ovHex = makeHexLayer(ov, "hex", true);
   ovHex.group.addTo(ov);
-  L.geoJSON(window.UKE_LAND, { pane: "labels", interactive: false, style: { color: "#5f6862", weight: 0.8, fill: false } }).addTo(ov);
+  L.geoJSON(window.UKE_LAND, { pane: "labels", interactive: false, style: { color: "#4f5c55", weight: 0.9, fill: false } }).addTo(ov);
   const ovLabels = L.layerGroup().addTo(ov);
-  const fitOverview = () => ov.fitBounds(UK_BOUNDS, { padding: [10, 10] });
+  // keep fitted content clear of the floating glass panels
+  function mapPad(extra = 16) {
+    const cs = getComputedStyle(document.documentElement);
+    const gap = parseFloat(cs.getPropertyValue("--gap")) || 14;
+    const narrow = window.matchMedia("(max-width: 900px)").matches;
+    const b = document.body.classList;
+    const left = !narrow && !b.contains("hide-sidebar") ? $("#sidebar").offsetWidth + gap * 2 : gap;
+    const right = !narrow && !b.contains("hide-panel") ? $("#panel").offsetWidth + gap * 2 : gap;
+    const top = $(".topbar").offsetHeight + gap * 2;
+    return { paddingTopLeft: [left + extra, top + extra], paddingBottomRight: [right + extra, gap + extra] };
+  }
+  function popupOpts() {
+    const p = mapPad(10);
+    return { maxWidth: 300, autoPanPaddingTopLeft: L.point(p.paddingTopLeft), autoPanPaddingBottomRight: L.point(p.paddingBottomRight) };
+  }
+  const fitOverview = () => ov.fitBounds(UK_BOUNDS, mapPad(8));
   fitOverview();
 
   // --- explore map: pan & zoom to street level
@@ -280,7 +295,7 @@
       weight: closed ? 1.5 : 1, dashArray: closed ? "3 3" : null,
     });
     m.bindTooltip(() => `<b>${esc(p.name)}</b><br>${t.label} · ${fmtMW(p.mw)}${closed ? " · closed" : ""}`, { direction: "top", offset: [0, -4] });
-    m.bindPopup(() => plantPopup(p), { maxWidth: 300 });
+    m.bindPopup(() => plantPopup(p), popupOpts());
     m._plant = p;
     markers.set(p.id, m);
     return m;
@@ -372,7 +387,7 @@
       ${state.view === "overview" ? `<button class="btn" data-zoom-region="${id}">Explore this region →</button>` : ""}</div>`;
   }
   function openRegionPopup(map, id, latlng) {
-    L.popup({ maxWidth: 300 }).setLatLng(latlng).setContent(regionHtml(id)).openOn(map);
+    L.popup(popupOpts()).setLatLng(latlng).setContent(regionHtml(id)).openOn(map);
   }
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-zoom-region]");
@@ -380,7 +395,7 @@
     const id = +b.dataset.zoomRegion;
     ov.closePopup();
     setView("explore");
-    ex.fitBounds(regionInfo[id].bounds, { padding: [20, 20] });
+    ex.fitBounds(regionInfo[id].bounds, mapPad(20));
   });
   ex.on("click", (e) => {
     const { hex, km } = nearestHex(e.latlng.lat, e.latlng.lng);
@@ -555,7 +570,7 @@
       const ren = (m.wind || 0) + (m.solar || 0) + (m.hydro || 0) + (m.biomass || 0);
       $("#green-pct").textContent = fmt(ren);
       const fossil = (m.gas || 0) + (m.coal || 0) + (m.oil || 0);
-      $("#hero-sub").innerHTML = `Renewable share of generation.<br>Low-carbon incl. nuclear ${fmt(ren + (m.nuclear || 0))}% · fossil ${fmt(fossil)}%`;
+      $("#hero-sub").innerHTML = `Low-carbon including nuclear: <b>${fmt(ren + (m.nuclear || 0))}%</b> · Fossil: <b>${fmt(fossil)}%</b>`;
       const entries = Object.entries(m).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
       $("#mix-bar").innerHTML = entries.map(([f, v]) => `<div style="flex:${v};background:${CI_FUELS[f].color}" title="${CI_FUELS[f].label}: ${v}%"></div>`).join("");
       $("#mix-bar").setAttribute("aria-label", "Generation mix: " + entries.map(([f, v]) => `${CI_FUELS[f].label} ${v}%`).join(", "));
@@ -741,7 +756,7 @@
     // the container is visible now (layout is forced by invalidateSize), so size the map synchronously
     (v === "overview" ? ov : ex).invalidateSize({ pan: false });
     if (v === "overview") fitOverview();
-    else if (!exFitted) { exFitted = true; ex.fitBounds(UK_BOUNDS, { animate: false }); }
+    else if (!exFitted) { exFitted = true; ex.fitBounds(UK_BOUNDS, { animate: false, ...mapPad(10) }); }
     refreshAll();
   }
 
@@ -773,13 +788,37 @@
     if (!li) return;
     const id = +li.dataset.region;
     const map = state.view === "overview" ? ov : ex;
-    if (state.view === "explore") ex.fitBounds(regionInfo[id].bounds, { padding: [20, 20] });
+    if (state.view === "explore") ex.fitBounds(regionInfo[id].bounds, mapPad(20));
     openRegionPopup(map, id, [regionInfo[id].lat, regionInfo[id].lon]);
   });
   $("#refresh").addEventListener("click", () => { state.data.air = null; loadLive(); });
-  $("#toggle-sidebar").addEventListener("click", () => { document.body.classList.toggle("show-sidebar"); document.body.classList.remove("show-panel"); });
-  $("#toggle-panel").addEventListener("click", () => { document.body.classList.toggle("show-panel"); document.body.classList.remove("show-sidebar"); });
-  window.addEventListener("resize", () => { ov.invalidateSize(); if (state.view === "overview") fitOverview(); ex.invalidateSize(); });
+  // panel toggles: on wide screens they hide/show the floating panels; on phones they open drawers
+  function togglePanel(which) {
+    const b = document.body.classList;
+    const other = which === "sidebar" ? "panel" : "sidebar";
+    if (window.matchMedia("(max-width: 900px)").matches) {
+      b.toggle("show-" + which);
+      b.remove("show-" + other);
+    } else {
+      b.toggle("hide-" + which);
+    }
+    syncToggles();
+    if (state.view === "overview") setTimeout(fitOverview, 300);
+  }
+  function syncToggles() {
+    const b = document.body.classList;
+    const narrow = window.matchMedia("(max-width: 900px)").matches;
+    for (const w of ["sidebar", "panel"]) {
+      $("#toggle-" + w).setAttribute("aria-pressed", narrow ? b.contains("show-" + w) : !b.contains("hide-" + w));
+    }
+  }
+  $("#toggle-sidebar").addEventListener("click", () => togglePanel("sidebar"));
+  $("#toggle-panel").addEventListener("click", () => togglePanel("panel"));
+  // range sliders show their filled portion
+  const paintRange = (r) => r.style.setProperty("--fill", ((r.value - r.min) / (r.max - r.min)) * 100 + "%");
+  $$('input[type="range"]').forEach((r) => { paintRange(r); r.addEventListener("input", () => paintRange(r)); });
+  syncToggles();
+  window.addEventListener("resize", () => { ov.invalidateSize(); if (state.view === "overview") fitOverview(); ex.invalidateSize(); syncToggles(); });
 
   if (location.hash === "#explore") setView("explore");
   refreshAll();

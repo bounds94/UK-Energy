@@ -9,15 +9,21 @@
 </head>
 <body data-view="overview">
   <header class="topbar">
-    <button class="icon-btn" id="toggle-sidebar" aria-label="Show or hide filters" title="Filters">☰</button>
-    <h1>UK Energy Map</h1>
+    <button class="icon-btn" id="toggle-sidebar" aria-label="Show or hide filters" title="Filters & layers" aria-pressed="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+    </button>
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span><h1>UK Energy Map</h1></div>
     <nav class="tabs" role="tablist">
       <button role="tab" data-view="overview" aria-selected="true">Overview</button>
       <button role="tab" data-view="explore" aria-selected="false">Explore map</button>
     </nav>
     <div class="status" id="status" aria-live="polite">Loading live data…</div>
-    <button class="icon-btn" id="refresh" title="Refresh live data" aria-label="Refresh live data">⟳</button>
-    <button class="icon-btn" id="toggle-panel" aria-label="Show or hide live insights" title="Live insights">◧</button>
+    <button class="icon-btn" id="refresh" title="Refresh live data" aria-label="Refresh live data">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg>
+    </button>
+    <button class="icon-btn" id="toggle-panel" aria-label="Show or hide live insights" title="Live insights" aria-pressed="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19V11M10 19V5M16 19v-6M22 19H2"/></svg>
+    </button>
   </header>
 
   <main class="layout">
@@ -65,7 +71,7 @@
 
       <section>
         <h2>Plants</h2>
-        <label class="row">Min. size <output id="min-mw-out">0 MW</output></label>
+        <label class="row" for="min-mw">Minimum size <output id="min-mw-out">0 MW</output></label>
         <input type="range" id="min-mw" min="0" max="7" step="1" value="0" aria-label="Minimum plant size" />
         <label class="switch"><input type="checkbox" id="show-closed" /> Include closed plants</label>
         <div data-only="explore" class="search">
@@ -94,16 +100,17 @@
     <!-- Right: live insights -->
     <aside class="panel" id="panel">
       <section class="hero">
-        <div>
-          <div class="kicker">Great Britain, right now</div>
-          <div class="big"><span id="green-pct">–</span><small>% green</small></div>
-          <div class="sub" id="hero-sub">Waiting for live data…</div>
+        <div class="stat green">
+          <div class="kicker">Renewable now</div>
+          <div class="big"><span id="green-pct">–</span><small>%</small></div>
+          <div class="sub">of GB generation</div>
         </div>
-        <div class="ci">
+        <div class="stat carbon">
           <div class="kicker">Carbon intensity</div>
           <div class="big"><span id="ci-value">–</span><small>g/kWh</small></div>
-          <div class="sub" id="ci-index"></div>
+          <div class="sub" id="ci-index">&nbsp;</div>
         </div>
+        <div class="hero-note" id="hero-sub">Waiting for live data…</div>
       </section>
 
       <section>
