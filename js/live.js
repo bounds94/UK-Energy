@@ -122,5 +122,53 @@
       return out;
     });
 
-  window.UKE.live = { nationalIntensity, intensityHistory, nationalMix, regional, elexonFuel, airQuality };
+  // ---------------------------------------------------------------- places & postcodes (postcodes.io, free, no key)
+  const PC = "https://api.postcodes.io";
+  const geo = {
+    /** Full postcode -> {postcode, outcode, lat, lon, district, region} */
+    postcode: (pc) => safe("postcode", async () => {
+      const r = (await getJSON(`${PC}/postcodes/${encodeURIComponent(pc)}`, 8000)).result;
+      return { postcode: r.postcode, outcode: r.outcode, lat: r.latitude, lon: r.longitude, district: r.admin_district, region: r.region || r.country };
+    }),
+    /** Partial postcode -> up to 6 full postcodes */
+    autocomplete: (pc) => safe("postcode autocomplete", async () =>
+      (await getJSON(`${PC}/postcodes/${encodeURIComponent(pc)}/autocomplete?limit=6`, 8000)).result || []),
+    /** Postcode district e.g. "LS1" -> {outcode, lat, lon, districts} */
+    outcode: (oc) => safe("outcode", async () => {
+      const r = (await getJSON(`${PC}/outcodes/${encodeURIComponent(oc)}`, 8000)).result;
+      return { outcode: r.outcode, lat: r.latitude, lon: r.longitude, districts: r.admin_district || [], country: (r.country || [])[0] };
+    }),
+    /** Town, city, village... -> [{name, type, area, region, lat, lon}] */
+    places: (q) => safe("places", async () => {
+      const r = (await getJSON(`${PC}/places?q=${encodeURIComponent(q)}&limit=10`, 8000)).result || [];
+      return r.map((p) => ({
+        name: p.name_1, type: p.local_type, area: p.district_borough || p.county_unitary || "",
+        region: p.region || p.country || "", lat: p.latitude, lon: p.longitude,
+      }));
+    }),
+    /** Nearest postcode district to a point (for looking up the exact grid region) */
+    reverseOutcode: (lat, lon) => safe("reverse geocode", async () => {
+      const r = (await getJSON(`${PC}/postcodes?lon=${lon}&lat=${lat}&radius=2000&limit=1`, 8000)).result;
+      return r && r[0] ? r[0].outcode : null;
+    }),
+  };
+
+  /** Live mix & intensity for the grid region that serves a postcode district */
+  const regionForOutcode = (oc) => safe("regional postcode", async () => {
+    const j = await getJSON(`${API.ci}/regional/postcode/${encodeURIComponent(oc)}`);
+    const d = j.data[0], now = d.data[0];
+    return {
+      regionid: d.regionid, name: d.shortname, intensity: now.intensity.forecast, index: now.intensity.index,
+      mix: Object.fromEntries(now.generationmix.map((g) => [g.fuel, g.perc])),
+    };
+  });
+
+  /** Air quality now at a single point */
+  const airAt = (lat, lon) => safe("air quality (point)", async () => {
+    const vars = Object.keys(window.UKE.AIR).join(",");
+    const j = await getJSON(`${API.air}?latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}&current=${vars}&domains=cams_europe`, 10000);
+    return j.current || null;
+  });
+
+  window.UKE.live = { nationalIntensity, intensityHistory, nationalMix, regional, elexonFuel, airQuality, geo, regionForOutcode, airAt };
 })();

@@ -9,6 +9,23 @@ An interactive map of where the UK's electricity comes from: every power station
 - **Overview**: the whole UK at a glance. A hexagon heat map shows each region's live **green vs fossil** generation share. Click a region for its full mix.
 - **Explore map**: pan and zoom from the whole country down to street level. It shows about 2,750 power stations, sized by capacity and coloured by type. Click any site for its details and an estimate of its output right now.
 
+## Search
+
+The search box in the header finds:
+
+- **Postcodes**, such as `LS1 4DY`, including partial ones as you type
+- **Postcode districts**, such as `M1` or `SW1A`
+- **Cities, towns and villages**
+- **Power stations** by name
+
+Place and postcode lookups use [postcodes.io](https://postcodes.io), which is free and needs no API key. Picking a result switches to the explore map, drops a pin and opens a card showing:
+
+- the live electricity mix and carbon intensity for that area's grid region, looked up by postcode so it's exact
+- the current air quality
+- the power stations within 25 km
+
+Press `/` anywhere to jump to the search box.
+
 ## Panels
 
 Each floating panel has an arrow handle on its inner edge:

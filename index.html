@@ -17,6 +17,13 @@
       <button role="tab" data-view="overview" aria-selected="true">Overview</button>
       <button role="tab" data-view="explore" aria-selected="false">Explore map</button>
     </nav>
+    <div class="gsearch" role="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" id="gsearch" placeholder="Search postcode, town, city or power station" autocomplete="off" spellcheck="false"
+        role="combobox" aria-expanded="false" aria-controls="gsearch-results" aria-autocomplete="list" aria-label="Search for a postcode, place or power station" />
+      <kbd aria-hidden="true">/</kbd>
+      <ul id="gsearch-results" role="listbox" aria-label="Search results" hidden></ul>
+    </div>
     <div class="status" id="status" aria-live="polite">Loading live data…</div>
     <button class="icon-btn" id="refresh" title="Refresh live data" aria-label="Refresh live data">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg>
@@ -69,10 +76,6 @@
         <label class="row" for="min-mw">Minimum size <output id="min-mw-out">0 MW</output></label>
         <input type="range" id="min-mw" min="0" max="7" step="1" value="0" aria-label="Minimum plant size" />
         <label class="switch"><input type="checkbox" id="show-closed" /> Include closed plants</label>
-        <div data-only="explore" class="search">
-          <input type="search" id="search" placeholder="Find a power station…" autocomplete="off" aria-label="Find a power station" />
-          <ul id="search-results" role="listbox"></ul>
-        </div>
       </section>
 
       <section class="about">
@@ -182,5 +185,6 @@
   <script src="js/live.js?v=dev"></script>
   <script src="js/charts.js?v=dev"></script>
   <script src="js/app.js?v=dev"></script>
+  <script src="js/search.js?v=dev"></script>
 </body>
 </html>

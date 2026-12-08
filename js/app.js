@@ -609,26 +609,6 @@
     ex.once("moveend", () => markerFor(p).openPopup());
   }
 
-  const search = $("#search"), results = $("#search-results");
-  search.addEventListener("input", () => {
-    const q = search.value.trim().toLowerCase();
-    if (q.length < 2) { results.innerHTML = ""; return; }
-    const hits = plants.filter((p) => p.name.toLowerCase().includes(q)).sort((a, b) => b.mw - a.mw).slice(0, 12);
-    results.innerHTML = hits.map((p) => `<li role="option" data-plant="${p.id}">${typeIcon(p.type, 20)}${esc(p.name)}<span class="cap">${fmtMW(p.mw)}</span></li>`).join("") ||
-      '<li class="muted">No matches</li>';
-  });
-  search.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") { const li = results.querySelector("[data-plant]"); if (li) li.click(); }
-    if (e.key === "Escape") { results.innerHTML = ""; }
-  });
-  results.addEventListener("click", (e) => {
-    const li = e.target.closest("[data-plant]");
-    if (!li) return;
-    results.innerHTML = "";
-    search.value = "";
-    flyToPlant(plants[+li.dataset.plant]);
-  });
-
   // ------------------------------------------------------------------ live panel
   function renderPanel() {
     const { mix, intensity, regional, elexon, history } = state.data;
@@ -942,5 +922,6 @@
   loadLive();
   setInterval(loadLive, 5 * 60 * 1000);
   setInterval(() => { if (state.data.air) { state.data.air = null; refreshAll(); } }, 30 * 60 * 1000);
-  window.UKE.app = { state, plants, hexes, setView, flyToPlant }; // handy for debugging in the console
+  // shared with js/search.js (and handy for debugging in the console)
+  window.UKE.app = { state, plants, hexes, setView, flyToPlant, ex, popupOpts, nearestHex, fmt, fmtMW, esc };
 })();
