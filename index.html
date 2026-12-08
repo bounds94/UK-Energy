@@ -29,9 +29,12 @@
   <main class="layout">
     <!-- Left: layers, overlays and filters -->
     <aside class="sidebar" id="sidebar">
+      <!-- tucked state: one coloured icon per energy type -->
+      <nav class="sidebar-rail" id="rail" aria-label="Energy type filters (compact)"></nav>
+      <div class="sidebar-full">
       <section>
         <h2>Heat map</h2>
-        <label class="switch"><input type="checkbox" id="heat-on" checked /> Show heat map</label>
+        <label class="switch"><input type="checkbox" id="heat-on" /> Show heat map</label>
         <select id="heat-mode" aria-label="Heat map data">
           <option value="live_green">Live: green vs fossil (by region)</option>
           <option value="capacity_green">Installed: green vs fossil capacity</option>
@@ -88,7 +91,14 @@
           Power stations: <a href="https://datasets.wri.org/dataset/globalpowerplantdatabase" target="_blank" rel="noopener">WRI Global Power Plant Database</a> (data to ~2021) with corrections for closures and major newer sites.
           Region borders are approximate. Northern Ireland is not covered by the live regional data.</p>
       </section>
+      </div>
     </aside>
+    <button class="handle" id="handle-sidebar" aria-controls="sidebar" aria-expanded="true" title="Tuck filters away">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>
+    </button>
+    <button class="handle" id="handle-panel" aria-controls="panel" aria-expanded="true" title="Tuck insights away">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+    </button>
 
     <!-- Centre: the two map views -->
     <section class="maps">
@@ -114,11 +124,19 @@
       </section>
 
       <section>
-        <h2>Generation mix</h2>
-        <div class="stackbar" id="mix-bar" role="img"></div>
-        <ul class="mix-list" id="mix-list"></ul>
+        <h2>Generation mix <span class="muted" id="mix-time"></span></h2>
+        <div class="donut-wrap" id="mix-donut"><p class="muted">Loading…</p></div>
       </section>
 
+      <section>
+        <h2>Last 24 hours</h2>
+        <div class="chart" id="gen-chart"></div>
+        <div class="chart" id="ci-chart"></div>
+      </section>
+      <section>
+        <h2>Live output <span class="muted" id="mw-time"></span></h2>
+        <div id="mw-list" class="mw-list"><p class="muted">Loading…</p></div>
+      </section>
       <section>
         <h2>Insights</h2>
         <ul class="insights" id="insights"><li>Loading…</li></ul>
@@ -129,16 +147,7 @@
         <div id="view-stats" class="view-stats"></div>
       </section>
 
-      <section>
-        <h2>Live output <span class="muted" id="mw-time"></span></h2>
-        <div id="mw-list" class="mw-list"><p class="muted">Loading…</p></div>
-      </section>
 
-      <section>
-        <h2>Last 24 hours</h2>
-        <div class="chart" id="gen-chart"></div>
-        <div class="chart" id="ci-chart"></div>
-      </section>
 
       <section>
         <h2>Regions</h2>

@@ -9,7 +9,19 @@ An interactive map of where the UK's electricity comes from: every power station
 - **Overview**: the whole UK at a glance. A hexagon heat map shows each region's live **green vs fossil** generation share. Click a region for its full mix.
 - **Explore map**: pan and zoom from the whole country down to street level. It shows about 2,750 power stations, sized by capacity and coloured by type. Click any site for its details and an estimate of its output right now.
 
+## Panels
+
+Each floating panel has an arrow handle on its inner edge:
+
+- **Filters (left)** tuck into a slim column with one coloured icon per energy type. Click an icon to turn that type on or off. The top two buttons switch the heat map on or off and show every type again.
+- **Insights (right)** tuck away completely, leaving only the handle at the screen edge.
+
+On phones, the buttons in the header open the panels as drawers instead.
+
 ## Heat map modes
+
+The heat map starts switched off. Turn it on with **Show heat map** in the filters panel, or with the layers button at the top of the tucked icon column.
+
 
 | Mode | Source | What it shows |
 |---|---|---|
@@ -27,7 +39,7 @@ The green energy types are shades of green: offshore wind, onshore wind, solar, 
 ## Live insights panel
 
 - Renewable share and carbon intensity right now
-- The national generation mix
+- A donut chart of the national generation mix (hover over a slice or a legend row to highlight it)
 - Auto-generated insights: biggest source, renewables vs fossil, cleanest and dirtiest region, the last 24 h compared with now, and interconnector flows
 - Live output in MW by fuel (Elexon), plus energy over the last 24 h in GWh
 - Charts of the last 24 h: generation by fuel, and carbon intensity

@@ -1,6 +1,6 @@
 /* UK Energy Map - main application. */
 (function () {
-  const { TYPES, TYPE_BY_KEY, GROUPS, CI_FUELS, ELEXON_FUELS, REGIONS, AIR, live, charts } = window.UKE;
+  const { TYPES, TYPE_BY_KEY, GROUPS, CI_FUELS, ELEXON_FUELS, REGIONS, AIR, live, charts, typeIcon } = window.UKE;
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => Array.from(document.querySelectorAll(s));
   const fmt = (v, d = 0) => (v == null || isNaN(v) ? "–" : Number(v).toLocaleString("en-GB", { maximumFractionDigits: d, minimumFractionDigits: d }));
@@ -53,7 +53,7 @@
     minMW: 0,
     showClosed: false,
     nuclearGreen: false,
-    heatOn: true,
+    heatOn: false, // off by default; switch on from the sidebar or the rail
     heatMode: "live_green",
     airVar: "nitrogen_dioxide",
     opacity: 0.75,
@@ -354,7 +354,7 @@
     }
     return `<div class="pop">
       <h3>${esc(p.name)}</h3>
-      <div class="t"><span class="swatch" style="background:${t.color}"></span>${t.label}${closed ? ' · <span class="closed">Closed</span>' : ""}</div>
+      <div class="t">${typeIcon(p.type, 22)}${t.label}${closed ? ' · <span class="closed">Closed</span>' : ""}</div>
       <table>
         <tr><td>Capacity</td><td><b>${fmtMW(p.mw)}</b></td></tr>
         ${p.year ? `<tr><td>Opened</td><td>${p.year}</td></tr>` : ""}
@@ -458,7 +458,7 @@
     }
     if (state.view === "explore" && $("#lyr-plants").checked) {
       const shown = TYPES.filter((t) => state.types.has(t.key));
-      parts.push(`<h3 style="margin-top:8px">Power stations <span class="muted">(size = capacity)</span></h3><div class="types">${shown.map((t) => `<span><i class="swatch" style="background:${t.color}"></i>${t.label}</span>`).join("")}</div>`);
+      parts.push(`<h3 style="margin-top:8px">Power stations <span class="muted">(size = capacity)</span></h3><div class="types">${shown.map((t) => `<span>${typeIcon(t.key, 18)}${t.label}</span>`).join("")}</div>`);
     }
     $("#legend").innerHTML = parts.join("");
     $("#legend").hidden = !parts.length;
@@ -471,7 +471,7 @@
     $("#type-filters").innerHTML = GROUPS.map((g) => {
       const types = TYPES.filter((t) => t.group === g.key);
       return `<div class="type-group"><label class="switch"><input type="checkbox" data-grp="${g.key}" checked /> ${g.label}</label>
-        ${types.map((t) => `<label class="type-row"><input type="checkbox" data-type="${t.key}" checked /><span class="swatch" style="background:${t.color}"></span>${t.label}<span class="cap">${cap[t.key] ? fmtMW(cap[t.key]) : ""}</span></label>`).join("")}</div>`;
+        ${types.map((t) => `<label class="type-row"><input type="checkbox" data-type="${t.key}" checked />${typeIcon(t.key, 24)}<span class="l">${t.label}</span><span class="cap">${cap[t.key] ? fmtMW(cap[t.key]) : ""}</span></label>`).join("")}</div>`;
     }).join("");
     $("#type-filters").addEventListener("change", (e) => {
       const t = e.target;
@@ -492,7 +492,34 @@
     $("#air-var").innerHTML = Object.entries(AIR).map(([k, a]) => `<option value="${k}">${a.label}</option>`).join("");
     $("#air-var").value = state.airVar;
   }
+  function buildRail() {
+    const btn = (attrs, inner, title) => `<button class="rail-btn" ${attrs} title="${title}" aria-label="${title}">${inner}</button>`;
+    const layers = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg>';
+    const all = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>';
+    $("#rail").innerHTML =
+      `<div class="rail-tools">${btn('data-rail="heat"', layers, "Heat map on/off")}${btn('data-rail="all"', all, "Show all energy types")}</div>` +
+      GROUPS.map((g) => `<div class="rail-group" role="group" aria-label="${g.label}">${TYPES.filter((t) => t.group === g.key)
+        .map((t) => btn(`data-rail-type="${t.key}"`, typeIcon(t.key, 34), t.label)).join("")}</div>`).join("");
+    $("#rail").addEventListener("click", (e) => {
+      const b = e.target.closest(".rail-btn");
+      if (!b) return;
+      if (b.dataset.railType) {
+        const k = b.dataset.railType;
+        state.types.has(k) ? state.types.delete(k) : state.types.add(k);
+      } else if (b.dataset.rail === "all") {
+        state.types = new Set(TYPES.map((t) => t.key));
+      } else if (b.dataset.rail === "heat") {
+        state.heatOn = !state.heatOn;
+        $("#heat-on").checked = state.heatOn;
+      }
+      syncFilterChecks();
+      refreshAll();
+    });
+  }
   function syncFilterChecks() {
+    $$("#rail [data-rail-type]").forEach((b) => b.setAttribute("aria-pressed", state.types.has(b.dataset.railType)));
+    const heatBtn = $('#rail [data-rail="heat"]');
+    if (heatBtn) heatBtn.setAttribute("aria-pressed", state.heatOn);
     $$("#type-filters [data-type]").forEach((c) => (c.checked = state.types.has(c.dataset.type)));
     $$("#type-filters [data-grp]").forEach((c) => {
       const ts = TYPES.filter((t) => t.group === c.dataset.grp);
@@ -519,7 +546,7 @@
       <div class="grp"><span>${fmt(vis.length)} sites shown${vis.length - op.length ? ` (${vis.length - op.length} closed)` : ""}</span><b>${fmtMW(total)}</b></div>
       ${GROUPS.filter((g) => byGroup[g.key]).map((g) => `<div class="grp"><span>${g.label}</span><b>${fmtMW(byGroup[g.key])} · ${fmt((byGroup[g.key] / total) * 100)}%</b></div>`).join("")}
       <div class="grp" style="margin-top:6px"><span>Map centre: ${REGIONS[hex.region]}</span><b>${r ? `${fmt(mixGreenShare(r.mix, false) * 100)}% green · ${r.intensity} g` : ""}</b></div>
-      ${top.length ? `<div class="muted" style="margin-top:8px">Largest in view</div><ol>${top.map((p) => `<li data-plant="${p.id}"><span class="swatch" style="display:inline-block;background:${TYPE_BY_KEY[p.type].color}"></span> ${esc(p.name)} <span class="muted">${fmtMW(p.mw)}</span></li>`).join("")}</ol>` : ""}`;
+      ${top.length ? `<div class="muted" style="margin-top:8px">Largest in view</div><ol>${top.map((p) => `<li data-plant="${p.id}">${typeIcon(p.type, 18)} ${esc(p.name)} <span class="muted">${fmtMW(p.mw)}</span></li>`).join("")}</ol>` : ""}`;
   }
   $("#view-stats").addEventListener("click", (e) => {
     const li = e.target.closest("[data-plant]");
@@ -546,7 +573,7 @@
     const q = search.value.trim().toLowerCase();
     if (q.length < 2) { results.innerHTML = ""; return; }
     const hits = plants.filter((p) => p.name.toLowerCase().includes(q)).sort((a, b) => b.mw - a.mw).slice(0, 12);
-    results.innerHTML = hits.map((p) => `<li role="option" data-plant="${p.id}"><span class="swatch" style="background:${TYPE_BY_KEY[p.type].color}"></span>${esc(p.name)}<span class="cap">${fmtMW(p.mw)}</span></li>`).join("") ||
+    results.innerHTML = hits.map((p) => `<li role="option" data-plant="${p.id}">${typeIcon(p.type, 20)}${esc(p.name)}<span class="cap">${fmtMW(p.mw)}</span></li>`).join("") ||
       '<li class="muted">No matches</li>';
   });
   search.addEventListener("keydown", (e) => {
@@ -571,12 +598,21 @@
       $("#green-pct").textContent = fmt(ren);
       const fossil = (m.gas || 0) + (m.coal || 0) + (m.oil || 0);
       $("#hero-sub").innerHTML = `Low-carbon including nuclear: <b>${fmt(ren + (m.nuclear || 0))}%</b> · Fossil: <b>${fmt(fossil)}%</b>`;
-      const entries = Object.entries(m).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
-      $("#mix-bar").innerHTML = entries.map(([f, v]) => `<div style="flex:${v};background:${CI_FUELS[f].color}" title="${CI_FUELS[f].label}: ${v}%"></div>`).join("");
-      $("#mix-bar").setAttribute("aria-label", "Generation mix: " + entries.map(([f, v]) => `${CI_FUELS[f].label} ${v}%`).join(", "));
-      $("#mix-list").innerHTML = Object.entries(m).sort((a, b) => b[1] - a[1]).map(([f, v]) => `<li><span class="swatch" style="background:${CI_FUELS[f].color}"></span>${CI_FUELS[f].label}<span class="v">${fmt(v, 1)}%</span></li>`).join("");
+      // fixed order (renewables, nuclear, fossil, other) so colours never shuffle between updates
+      const order = ["wind", "solar", "hydro", "biomass", "nuclear", "gas", "coal", "oil", "imports", "other"];
+      charts.donut($("#mix-donut"), {
+        title: "GB generation mix now",
+        slices: order.filter((f) => m[f] != null).map((f) => ({
+          key: f, label: CI_FUELS[f].label, color: CI_FUELS[f].color, value: m[f],
+          icon: { wind: "wind_onshore", solar: "solar", hydro: "hydro", biomass: "biomass", nuclear: "nuclear", gas: "gas", coal: "coal", oil: "oil" }[f] &&
+            typeIcon({ wind: "wind_onshore", solar: "solar", hydro: "hydro", biomass: "biomass", nuclear: "nuclear", gas: "gas", coal: "coal", oil: "oil" }[f], 20),
+        })),
+        center: { value: fmt(ren) + "%", label: "renewable" },
+      });
+      const t0 = new Date(mix.from);
+      $("#mix-time").textContent = isNaN(t0) ? "" : "· " + t0.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
     } else {
-      $("#mix-list").innerHTML = '<li class="muted">Live mix unavailable</li>';
+      $("#mix-donut").innerHTML = '<p class="muted">Live mix unavailable right now.</p>';
     }
 
     if (intensity) {
@@ -762,8 +798,10 @@
 
   // ------------------------------------------------------------------ wire up controls
   buildFilters();
+  buildRail();
+  syncFilterChecks();
   $$(".tabs button").forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
-  $("#heat-on").addEventListener("change", (e) => { state.heatOn = e.target.checked; refreshAll(); });
+  $("#heat-on").addEventListener("change", (e) => { state.heatOn = e.target.checked; syncFilterChecks(); refreshAll(); });
   $("#heat-mode").addEventListener("change", (e) => { state.heatMode = e.target.value; refreshAll(); });
   $("#air-var").addEventListener("change", (e) => { state.airVar = e.target.value; refreshAll(); });
   $("#heat-opacity").addEventListener("input", (e) => { state.opacity = +e.target.value; refreshAll(); });
@@ -800,20 +838,33 @@
       b.toggle("show-" + which);
       b.remove("show-" + other);
     } else {
-      b.toggle("hide-" + which);
+      // desktop: the filters tuck into an icon rail, the insights panel tucks away completely
+      b.toggle(which === "sidebar" ? "rail-sidebar" : "hide-panel");
+      if (which === "sidebar") $("#sidebar").scrollTop = 0;
     }
     syncToggles();
-    if (state.view === "overview") setTimeout(fitOverview, 300);
+    setTimeout(() => {
+      ov.invalidateSize();
+      ex.invalidateSize();
+      if (state.view === "overview") fitOverview();
+      if (which === "panel") renderPanel(); // charts re-measure their width when shown
+    }, 320);
   }
   function syncToggles() {
     const b = document.body.classList;
     const narrow = window.matchMedia("(max-width: 900px)").matches;
+    const open = { sidebar: !b.contains("rail-sidebar"), panel: !b.contains("hide-panel") };
     for (const w of ["sidebar", "panel"]) {
-      $("#toggle-" + w).setAttribute("aria-pressed", narrow ? b.contains("show-" + w) : !b.contains("hide-" + w));
+      $("#toggle-" + w).setAttribute("aria-pressed", narrow ? b.contains("show-" + w) : open[w]);
+      const h = $("#handle-" + w);
+      h.setAttribute("aria-expanded", open[w]);
+      h.title = (open[w] ? "Tuck " : "Show ") + (w === "sidebar" ? "filters" : "insights") + (open[w] ? " away" : "");
     }
   }
   $("#toggle-sidebar").addEventListener("click", () => togglePanel("sidebar"));
   $("#toggle-panel").addEventListener("click", () => togglePanel("panel"));
+  $("#handle-sidebar").addEventListener("click", () => togglePanel("sidebar"));
+  $("#handle-panel").addEventListener("click", () => togglePanel("panel"));
   // range sliders show their filled portion
   const paintRange = (r) => r.style.setProperty("--fill", ((r.value - r.min) / (r.max - r.min)) * 100 + "%");
   $$('input[type="range"]').forEach((r) => { paintRange(r); r.addEventListener("input", () => paintRange(r)); });
