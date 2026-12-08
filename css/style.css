@@ -657,3 +657,63 @@ body.show-legend .legend:not([hidden]) { display: block; }
   .overview-label b { font-size: 11.5px; }
   .leaflet-popup-content { min-width: 0; }
 }
+
+/* ---------------------------------------------------------------- motion
+   Small, quick movements only: things lift a touch on hover, press in when clicked,
+   and menus and panel contents ease in. Uses the separate translate/scale properties
+   so it never fights the transforms that position things. Turned off for people who
+   ask their system for reduced motion. */
+:root { --ease-out: cubic-bezier(.2, .8, .2, 1); --ease-spring: cubic-bezier(.34, 1.4, .64, 1); }
+
+.icon-btn, .tabs button, .quick button, .seg button, .heat-toggle, .heat-more, .fab, .rail-btn, .heat-menu button, .handle,
+.mw-row, .donut-legend li, #gsearch-results [role=option] {
+  transition: background .18s, color .18s, border-color .18s, box-shadow .18s, opacity .18s,
+    scale .14s var(--ease-out), translate .18s var(--ease-out), left .28s var(--ease-out), right .28s var(--ease-out);
+}
+.icon-btn:hover, .heat-toggle:hover, .fab:hover, .quick button:hover, .seg button:hover { translate: 0 -1px; box-shadow: 0 4px 12px rgba(15,26,20,.12); }
+.heat-toggle:hover { box-shadow: 0 6px 16px rgba(15,26,20,.22); }
+.icon-btn:active, .tabs button:active, .quick button:active, .seg button:active, .heat-toggle:active,
+.heat-more:active, .fab:active, .rail-btn:active, .heat-menu button:active, .handle:active { scale: .95; translate: 0 0; }
+.rail-btn:hover .type-icon { scale: 1.08; }
+.type-icon { transition: scale .18s var(--ease-spring), opacity .18s, filter .18s; }
+.heat-menu button:hover { translate: 2px 0; }
+.handle:hover svg { translate: 0 0; }
+.handle[aria-expanded="false"]:hover svg { translate: 2px 0; }
+#handle-panel[aria-expanded="false"]:hover svg { translate: -2px 0; }
+.handle svg { transition: transform .28s, translate .2s var(--ease-out); }
+.heat-toggle .state { transition: background .2s; }
+.heat-toggle[aria-pressed="true"] svg { animation: pop .35s var(--ease-spring); }
+
+/* menus, popovers and the key ease in */
+@keyframes drop-in { from { opacity: 0; translate: 0 -6px; scale: .98; } to { opacity: 1; translate: 0 0; scale: 1; } }
+@keyframes rise-in { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop { 0% { scale: .7; } 100% { scale: 1; } }
+@keyframes spin { to { rotate: 360deg; } }
+@keyframes pulse { 0%, 100% { box-shadow: 0 0 0 3px rgba(22,163,74,.22); } 50% { box-shadow: 0 0 0 6px rgba(22,163,74,0); } }
+.heat-menu:not([hidden]) { animation: drop-in .2s var(--ease-out); transform-origin: top center; }
+.heat-menu:not([hidden]) button { animation: rise-in .26s var(--ease-out) both; }
+.heat-menu button:nth-child(2) { animation-delay: .03s; }
+.heat-menu button:nth-child(3) { animation-delay: .06s; }
+.heat-menu button:nth-child(4) { animation-delay: .09s; }
+#gsearch-results:not([hidden]) { animation: drop-in .18s var(--ease-out); }
+.legend:not([hidden]) { animation: rise-in .24s var(--ease-out); transform-origin: bottom left; }
+.leaflet-popup-content-wrapper { animation: rise-in .22s var(--ease-out); }
+.sidebar-full { animation: fade-in .25s ease-out; }
+
+/* panel contents settle in one after another when a panel opens */
+.enter > section, .enter .sidebar-full > section { animation: rise-in .38s var(--ease-out) both; }
+.enter > section:nth-of-type(2), .enter .sidebar-full > section:nth-of-type(2) { animation-delay: .04s; }
+.enter > section:nth-of-type(3), .enter .sidebar-full > section:nth-of-type(3) { animation-delay: .08s; }
+.enter > section:nth-of-type(4), .enter .sidebar-full > section:nth-of-type(4) { animation-delay: .12s; }
+.enter > section:nth-of-type(n+5), .enter .sidebar-full > section:nth-of-type(n+5) { animation-delay: .16s; }
+.enter .donut { animation: donut-in .6s var(--ease-out) both .1s; transform-origin: center; }
+@keyframes donut-in { from { opacity: 0; rotate: -40deg; scale: .9; } to { opacity: 1; rotate: 0deg; scale: 1; } }
+
+/* live status dot breathes slowly; refresh spins while it fetches */
+.status:not(.warn)::before { animation: pulse 2.6s ease-in-out infinite; }
+#refresh.spinning svg { animation: spin .8s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

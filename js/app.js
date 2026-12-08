@@ -883,18 +883,33 @@
     if (state.view === "explore") ex.fitBounds(regionInfo[id].bounds, mapPad(20));
     openRegionPopup(map, id, [regionInfo[id].lat, regionInfo[id].lon]);
   });
-  $("#refresh").addEventListener("click", () => { state.data.air = null; loadLive(); });
+  $("#refresh").addEventListener("click", () => {
+    const btn = $("#refresh");
+    if (btn.classList.contains("spinning")) return;
+    btn.classList.add("spinning");
+    state.data.air = null;
+    Promise.resolve(loadLive()).finally(() => setTimeout(() => btn.classList.remove("spinning"), 300));
+  });
+  // replay the panel's "settle in" animation each time it opens
+  function playEnter(el) {
+    el.classList.remove("enter");
+    void el.offsetWidth;
+    el.classList.add("enter");
+    clearTimeout(el._enterT);
+    el._enterT = setTimeout(() => el.classList.remove("enter"), 900);
+  }
   // panel toggles: on wide screens they hide/show the floating panels; on phones they open drawers
   function togglePanel(which) {
     const b = document.body.classList;
     const other = which === "sidebar" ? "panel" : "sidebar";
     if (window.matchMedia("(max-width: 900px)").matches) {
-      b.toggle("show-" + which);
+      if (b.toggle("show-" + which)) playEnter($("#" + which));
       b.remove("show-" + other);
     } else {
       // desktop: the filters tuck into an icon rail, the insights panel tucks away completely
-      b.toggle(which === "sidebar" ? "rail-sidebar" : "hide-panel");
+      const nowOpen = !b.toggle(which === "sidebar" ? "rail-sidebar" : "hide-panel");
       if (which === "sidebar") $("#sidebar").scrollTop = 0;
+      if (nowOpen) playEnter($(which === "sidebar" ? "#sidebar" : "#panel"));
     }
     syncToggles();
     setTimeout(() => {
@@ -921,7 +936,9 @@
 
   // ---- phones: bottom sheet for the overview panel, drawer for filters, legend on demand
   function setSheet(open) {
+    const was = document.body.classList.contains("sheet-open");
     document.body.classList.toggle("sheet-open", open);
+    if (open && !was) playEnter($("#panel"));
     $("#peek-summary").setAttribute("aria-expanded", open);
     if (!open) $("#panel").scrollTop = 0;
     else setTimeout(renderPanel, 320); // charts measure their width once visible
