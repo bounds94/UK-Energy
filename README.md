@@ -1,5 +1,7 @@
 # UK Energy Map
 
+**▶ Run it in your browser: https://bounds94.github.io/UK-Energy/** (once GitHub Pages is switched on: see *Publishing* below)
+
 An interactive map of where the UK's electricity comes from: every power station, a live picture of how green or fossil-heavy each region is right now, live output figures, carbon intensity and air pollution.
 
 ## Two views
@@ -41,6 +43,16 @@ python3 -m http.server 8000   # then open http://localhost:8000
 ```
 
 It needs internet access for the map tiles and live APIs. If a live source is unavailable, the app says so and keeps working with the rest (the heat map falls back to installed capacity).
+
+## Publishing (GitHub Pages)
+
+`.github/workflows/pages.yml` publishes the site on every push. Switch it on once:
+
+1. Go to **Settings → Pages** in this repo.
+2. Under *Build and deployment*, set **Source** to **GitHub Actions**.
+3. Go to the **Actions** tab, open *Deploy to GitHub Pages*, and click **Run workflow** (or just push a commit).
+
+The site goes live at https://bounds94.github.io/UK-Energy/. On a free GitHub plan, Pages only works for **public** repositories. A private repo needs GitHub Pro.
 
 ## Data and caveats
 
