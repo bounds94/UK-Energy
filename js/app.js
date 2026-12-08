@@ -476,10 +476,10 @@
     const parts = [];
     if (state.heatOn) {
       if (state.heatMode === "live_green" || state.heatMode === "capacity_green") {
-        parts.push(`<h3>${state.heatMode === "live_green" ? "Live generation: green vs fossil" : "Installed capacity: green vs fossil"}</h3>
+        parts.push(`<h3>${state.heatMode === "live_green" ? "Live generation: green vs fossil" : "What's built: green vs fossil capacity"}</h3>
           <div class="ramp" style="background:${greenScale.css()}"></div>
           <div class="ends"><span>All fossil</span><span>50/50</span><span>All green</span></div>
-          <div class="note">Green ÷ (green + fossil)${state.nuclearGreen ? ", nuclear counted as green" : ", nuclear, imports and storage excluded"}.${state.heatMode === "capacity_green" ? " Fainter = less capacity nearby." : " Grey = no live data."}</div>`);
+          <div class="note">Green ÷ (green + fossil)${state.nuclearGreen ? ", nuclear counted as green" : ", nuclear, imports and storage excluded"}.${state.heatMode === "capacity_green" ? " Capacity is the most plants could produce, not what they're making now. Fainter = less built nearby." : " Grey = no live data."}</div>`);
       } else if (state.heatMode === "intensity") {
         parts.push(`<h3>Carbon intensity of generation</h3><div class="ramp" style="background:${ciScale.css()}"></div>
           <div class="ends"><span>0</span><span>200</span><span>400+ gCO₂/kWh</span></div>`);
@@ -552,7 +552,9 @@
     $("#heat-btn").setAttribute("aria-pressed", state.heatOn);
     $("#heat-state").textContent = state.heatOn ? "On" : "Off";
     $("#heatbar").classList.toggle("on", state.heatOn);
-    $$("[data-heat-mode]").forEach((b) => b.setAttribute("aria-checked", state.heatOn && b.dataset.heatMode === state.heatMode));
+    $$("[data-heat-mode]").forEach((b) => b.setAttribute("aria-checked", b.dataset.heatMode === state.heatMode));
+    const cur = $(`[data-heat-mode="${state.heatMode}"] b`);
+    $("#heat-mode-label").textContent = cur ? cur.textContent : "";
   }
   function syncFilterChecks() {
     $$("#rail [data-rail-type]").forEach((b) => b.setAttribute("aria-pressed", state.types.has(b.dataset.railType)));
@@ -843,12 +845,30 @@
   $$(".tabs button").forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
   // central heat map toolbar: the main button toggles; picking a type also switches the heat map on
   $("#heat-btn").addEventListener("click", () => { state.heatOn = !state.heatOn; syncFilterChecks(); refreshAll(); });
+  const heatMenu = $("#heat-menu"), heatMore = $("#heat-more");
+  function setHeatMenu(open) {
+    heatMenu.hidden = !open;
+    heatMore.setAttribute("aria-expanded", open);
+    if (open) (heatMenu.querySelector('[aria-checked="true"]') || heatMenu.querySelector("button")).focus();
+  }
+  heatMore.addEventListener("click", (e) => { e.stopPropagation(); setHeatMenu(heatMenu.hidden); });
   $$("[data-heat-mode]").forEach((b) => b.addEventListener("click", () => {
-    if (state.heatOn && state.heatMode === b.dataset.heatMode) state.heatOn = false; // clicking the active type turns it off
-    else { state.heatOn = true; state.heatMode = b.dataset.heatMode; }
+    state.heatOn = true; // picking a type always shows it
+    state.heatMode = b.dataset.heatMode;
+    setHeatMenu(false);
     syncFilterChecks();
     refreshAll();
   }));
+  document.addEventListener("click", (e) => { if (!heatMenu.hidden && !e.target.closest("#heat-menu")) setHeatMenu(false); });
+  document.addEventListener("keydown", (e) => {
+    if (heatMenu.hidden) return;
+    if (e.key === "Escape") { setHeatMenu(false); heatMore.focus(); }
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const items = $$("#heat-menu button"), i = items.indexOf(document.activeElement);
+      items[(i + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length].focus();
+    }
+  });
   $("#air-var").addEventListener("change", (e) => { state.airVar = e.target.value; refreshAll(); });
   $("#heat-opacity").addEventListener("input", (e) => { state.opacity = +e.target.value; refreshAll(); });
   $("#nuclear-green").addEventListener("change", (e) => { state.nuclearGreen = e.target.checked; refreshAll(); });
@@ -904,7 +924,7 @@
       $("#toggle-" + w).setAttribute("aria-pressed", narrow ? b.contains("show-" + w) : open[w]);
       const h = $("#handle-" + w);
       h.setAttribute("aria-expanded", open[w]);
-      h.title = (open[w] ? "Tuck " : "Show ") + (w === "sidebar" ? "filters" : "insights") + (open[w] ? " away" : "");
+      h.title = (open[w] ? "Tuck " : "Show ") + (w === "sidebar" ? "the filters" : "the overview") + (open[w] ? " away" : "");
     }
   }
   $("#toggle-sidebar").addEventListener("click", () => togglePanel("sidebar"));

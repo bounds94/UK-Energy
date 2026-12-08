@@ -392,9 +392,16 @@ body.hide-sidebar .legend { left: var(--gap); }
 .handle svg { width: 16px; height: 16px; transition: transform .28s; }
 #handle-sidebar { left: calc(var(--gap) + var(--sidebar-w) + 6px); }
 #handle-panel { right: calc(var(--gap) + var(--panel-w) + 6px); }
+.handle-labelled { height: auto; min-height: 64px; margin-top: 0; transform: translateY(-50%); padding: 10px 0; gap: 8px; grid-auto-flow: row; }
+.handle-label {
+  writing-mode: vertical-rl; transform: rotate(180deg); font-size: 11.5px; font-weight: 650; letter-spacing: .04em;
+  color: var(--ink-2); white-space: nowrap;
+}
+.handle-labelled:hover .handle-label { color: var(--ink); }
 body.hide-panel #handle-panel { right: var(--gap); }
 #handle-sidebar[aria-expanded="false"] svg, #handle-panel[aria-expanded="false"] svg { transform: rotate(180deg); }
-body.hide-panel #handle-panel { width: 34px; height: 76px; margin-top: -38px; color: var(--accent); }
+body.hide-panel #handle-panel { width: 32px; color: var(--accent); }
+body.hide-panel #handle-panel .handle-label { color: var(--accent); }
 
 /* header toggles are only for the phone drawers; desktop uses the handles */
 @media (min-width: 901px) { #toggle-sidebar, #toggle-panel { display: none; } }
@@ -466,7 +473,7 @@ body.hide-panel #handle-panel { width: 34px; height: 76px; margin-top: -38px; co
 /* ---------------------------------------------------------------- heat map toolbar (centred above the map) */
 .heatbar {
   position: fixed; z-index: 950; top: calc(var(--top-h) + var(--gap) * 2);
-  left: calc(var(--sidebar-w) + var(--gap) * 2 + 40px); right: calc(var(--panel-w) + var(--gap) * 2 + 40px);
+  left: calc(var(--sidebar-w) + var(--gap) * 2 + 44px); right: calc(var(--panel-w) + var(--gap) * 2 + 44px);
   display: flex; justify-content: center; pointer-events: none; transition: left .28s, right .28s;
 }
 body.hide-panel .heatbar { right: calc(var(--gap) + 48px); }
@@ -483,16 +490,34 @@ body.hide-panel .heatbar { right: calc(var(--gap) + 48px); }
 .heat-toggle .state { font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 3px; background: rgba(255,255,255,.18); }
 .heat-toggle[aria-pressed="true"] { background: var(--accent); }
 .heat-toggle[aria-pressed="true"] .state { background: rgba(255,255,255,.25); }
-.heat-modes { display: flex; gap: 2px; background: var(--well); padding: 3px; border-radius: 6px; }
-.heat-modes button {
-  border: 0; background: transparent; font: inherit; font-size: 12.5px; font-weight: 550; color: var(--ink-2);
-  padding: 6px 10px; border-radius: 4px; cursor: pointer; white-space: nowrap; transition: background .15s, color .15s;
+.heat-more {
+  display: inline-flex; align-items: center; gap: 6px; border: 0; cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 600;
+  color: var(--ink-2); background: var(--well); padding: 8px 8px 8px 11px; border-radius: 5px; white-space: nowrap; transition: background .15s, color .15s;
 }
-.heat-modes button:hover { color: var(--ink); background: rgba(255,255,255,.6); }
-.heatbar:not(.on) .heat-modes button { color: var(--ink-3); }
-.heat-modes button[aria-checked="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(15,26,20,.14); }
-.heatbar-inner select { width: auto; margin: 0; padding-top: 6px; padding-bottom: 6px; font-size: 12.5px; }
-@media (max-width: 1300px) { .heat-modes button { padding: 6px 7px; font-size: 12px; } }
+.heat-more:hover, .heat-more[aria-expanded="true"] { background: rgba(15,26,20,.1); color: var(--ink); }
+.heat-more svg { width: 14px; height: 14px; transition: transform .2s; }
+.heat-more[aria-expanded="true"] svg { transform: rotate(180deg); }
+.heatbar:not(.on) #heat-mode-label { display: none; }
+.heatbar:not(.on) .heat-more { padding: 8px; }
+.heatbar-inner { position: relative; }
+.heat-menu {
+  position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); width: 300px; padding: 5px;
+  display: grid; gap: 2px; z-index: 5;
+  background: var(--glass-strong); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+  border: 1px solid var(--glass-line); border-radius: 8px; box-shadow: var(--shadow);
+}
+.heat-menu[hidden] { display: none; }
+.heat-menu button {
+  display: grid; gap: 2px; text-align: left; border: 0; background: transparent; font: inherit; cursor: pointer;
+  padding: 8px 10px 8px 30px; border-radius: 5px; color: var(--ink); position: relative;
+}
+.heat-menu button:hover, .heat-menu button:focus-visible { background: rgba(15,26,20,.06); outline: none; }
+.heat-menu b { font-size: 13px; font-weight: 650; }
+.heat-menu span { font-size: 11.5px; color: var(--ink-2); line-height: 1.4; }
+.heat-menu button[aria-checked="true"]::before {
+  content: ""; position: absolute; left: 10px; top: 12px; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft);
+}
 @media (max-width: 900px) {
   .heatbar, body.hide-panel .heatbar { left: var(--gap); right: var(--gap); }
   .heatbar-inner { overflow-x: auto; scrollbar-width: none; }

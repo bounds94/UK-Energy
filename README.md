@@ -14,19 +14,19 @@ An interactive map of where the UK's electricity comes from: every power station
 Each floating panel has an arrow handle on its inner edge:
 
 - **Filters (left)** tuck into a slim column with one coloured icon per energy type. Click an icon to turn that type on or off. The top two buttons switch the heat map on or off and show every type again.
-- **Insights (right)** tuck away completely, leaving only the handle at the screen edge.
+- **Overview (right)** tucks away completely, leaving a labelled "Overview" handle at the screen edge.
 
 On phones, the buttons in the header open the panels as drawers instead.
 
 ## Heat map modes
 
-The heat map starts switched off. While it's off, the Overview shows every power station as a dot in its type's colour, sized by capacity. The toolbar centred above the map has a **Heat map** on/off button and the four heat map types. Clicking a type also switches the heat map on, and clicking the active type switches it off. The layers button at the top of the tucked icon column toggles it too. Opacity and "count nuclear as green" are under *Heat map settings* in the filters panel.
+The heat map starts switched off. While it's off, the Overview shows every power station as a dot in its type's colour, sized by capacity. Above the map is a compact **Heat map** control: the main button turns it on or off, and the small dropdown next to it chooses what it shows. Picking a type also switches the heat map on. The layers button at the top of the tucked icon column toggles it too. Opacity and "count nuclear as green" are under *Heat map settings* in the filters panel.
 
 
 | Mode | Source | What it shows |
 |---|---|---|
 | Live: green vs fossil | NESO Carbon Intensity API (regional) | green ÷ (green + fossil) for each of the 14 GB regions, every 30 min |
-| Installed: green vs fossil capacity | Power station data | Capacity-weighted share of green vs fossil plants nearby (Gaussian smoothing, about 18 km) |
+| What's built (installed capacity) | Power station data | Capacity-weighted share of green vs fossil plants nearby (Gaussian smoothing, about 18 km) |
 | Live: carbon intensity | NESO Carbon Intensity API | gCO₂/kWh by region |
 | Live: air pollution | Open-Meteo (CAMS model) | NO₂, PM2.5, PM10, ozone, SO₂ or the European AQI, interpolated across the map |
 

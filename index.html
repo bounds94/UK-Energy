@@ -88,8 +88,9 @@
     <button class="handle" id="handle-sidebar" aria-controls="sidebar" aria-expanded="true" title="Tuck filters away">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>
     </button>
-    <button class="handle" id="handle-panel" aria-controls="panel" aria-expanded="true" title="Tuck insights away">
+    <button class="handle handle-labelled" id="handle-panel" aria-controls="panel" aria-expanded="true" title="Tuck the overview away">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      <span class="handle-label">Overview</span>
     </button>
 
     <!-- Heat map toolbar, centred above the map -->
@@ -99,11 +100,14 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg>
           <span>Heat map</span><span class="state" id="heat-state">Off</span>
         </button>
-        <div class="heat-modes" role="radiogroup" aria-label="Heat map data">
-          <button role="radio" data-heat-mode="live_green" title="Live share of green vs fossil generation in each region">Green vs fossil</button>
-          <button role="radio" data-heat-mode="capacity_green" title="Installed green vs fossil capacity nearby, from the power station data">Installed capacity</button>
-          <button role="radio" data-heat-mode="intensity" title="Live carbon intensity of generation in each region">Carbon intensity</button>
-          <button role="radio" data-heat-mode="air" title="Modelled air pollution">Air quality</button>
+        <button class="heat-more" id="heat-more" aria-haspopup="menu" aria-expanded="false" aria-controls="heat-menu" title="Choose what the heat map shows">
+          <span id="heat-mode-label">Green vs fossil</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="heat-menu" id="heat-menu" role="menu" aria-label="Heat map data" hidden>
+          <button role="menuitemradio" data-heat-mode="live_green"><b>Green vs fossil</b><span>Live: what each region is generating now (updates every 30 min)</span></button>
+          <button role="menuitemradio" data-heat-mode="capacity_green"><b>What's built</b><span>Installed capacity: the most nearby green vs fossil plants could produce</span></button>
+          <button role="menuitemradio" data-heat-mode="intensity"><b>Carbon intensity</b><span>Live: grams of CO₂ per kWh in each region</span></button>
+          <button role="menuitemradio" data-heat-mode="air"><b>Air quality</b><span>Live modelled pollution: NO₂, PM2.5 and more</span></button>
         </div>
         <select id="air-var" aria-label="Pollutant" hidden></select>
       </div>
