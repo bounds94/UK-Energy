@@ -4,6 +4,10 @@
 
 An interactive map of where the UK's electricity comes from: every power station, a live picture of how green or fossil-heavy each region is right now, live output figures, carbon intensity and air pollution.
 
+## Guided tour
+
+A short tour starts every time the page loads. The page is softly blurred and dimmed, and each control is unblurred in turn with a card explaining what it does. Use **Next**/**Back** (or the arrow keys); **Skip tour** or Esc closes it. Replay it with the **?** button in the header, or **Take the tour again** at the bottom of the filters (on phones). Add `?notour` to the address to load without it.
+
 ## Two views
 
 - **Overview**: the whole UK at a glance. A hexagon heat map shows each region's live **green vs fossil** generation share. Click a region for its full mix.
@@ -118,6 +122,8 @@ js/config.js        energy types, colours, regions, API endpoints
 js/live.js          live data fetchers (Carbon Intensity, Elexon, Open-Meteo)
 js/charts.js        small SVG charts with hover tooltips
 js/app.js           maps, heat maps, filters, panels
+js/search.js        header search (postcodes, places, power stations)
+js/tour.js          guided tour shown on each load
 data/               generated data (do not edit by hand)
 scripts/            data build script and source data
 vendor/leaflet/     Leaflet 1.9.4 (BSD-2-Clause)

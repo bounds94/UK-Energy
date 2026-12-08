@@ -980,5 +980,5 @@
   setInterval(loadLive, 5 * 60 * 1000);
   setInterval(() => { if (state.data.air) { state.data.air = null; refreshAll(); } }, 30 * 60 * 1000);
   // shared with js/search.js (and handy for debugging in the console)
-  window.UKE.app = { state, plants, hexes, setView, flyToPlant, ex, popupOpts, nearestHex, fmt, fmtMW, esc };
+  window.UKE.app = { state, plants, hexes, setView, flyToPlant, ex, popupOpts, nearestHex, fmt, fmtMW, esc, togglePanel, setSheet };
 })();
