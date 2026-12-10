@@ -63,6 +63,7 @@
     regionSort: "energy",
     data: {},
   };
+  const guideOpen = new Set(); // "Types of data centre" cards the viewer has opened
   const siteVisible = (d) => state.types.has(d.type) && d.mw >= state.minMW && (state.showPipeline || d.status === "operating");
 
   // ------------------------------------------------------------------ estimates
@@ -370,6 +371,7 @@
     return `<div class="pop">
       <h3>${esc(d.name)}</h3>
       <div class="t">${typeIcon(d.type, 22)}${t.label}${statusTag(d)}</div>
+      <div class="type-short">${t.short}</div>
       <table>
         <tr><td>Operator</td><td>${esc(d.operator)}</td></tr>
         <tr><td>IT capacity</td><td><b>${fmtMW(d.mw)}</b>${d.basis === "assumed" ? ' <span class="muted">(placeholder: not published)</span>' : ""}</td></tr>
@@ -479,7 +481,7 @@
     $("#type-filters").innerHTML = GROUPS.map((g) => {
       const types = TYPES.filter((t) => t.group === g.key);
       return `<div class="type-group"><label class="switch"><input type="checkbox" data-grp="${g.key}" checked /> ${g.label}</label>
-        ${types.map((t) => `<label class="type-row"><input type="checkbox" data-type="${t.key}" checked />${typeIcon(t.key, 24)}<span class="l">${t.label}</span><span class="cap">${cap[t.key] ? fmtMW(cap[t.key]) : ""}</span></label>`).join("")}</div>`;
+        ${types.map((t) => `<label class="type-row" title="${t.short}"><input type="checkbox" data-type="${t.key}" checked />${typeIcon(t.key, 24)}<span class="l">${t.label}</span><span class="cap">${cap[t.key] ? fmtMW(cap[t.key]) : ""}</span></label>`).join("")}</div>`;
     }).join("");
     $("#type-filters").addEventListener("change", (e) => {
       const t = e.target;
@@ -503,7 +505,7 @@
     $("#rail").innerHTML =
       `<div class="rail-tools">${btn('data-rail="heat"', layers, "Heat map on/off")}${btn('data-rail="all"', all, "Show all facility types")}</div>` +
       GROUPS.map((g) => `<div class="rail-group" role="group" aria-label="${g.label}">${TYPES.filter((t) => t.group === g.key)
-        .map((t) => btn(`data-rail-type="${t.key}"`, typeIcon(t.key, 34), t.label)).join("")}</div>`).join("");
+        .map((t) => btn(`data-rail-type="${t.key}"`, typeIcon(t.key, 34), `${t.label}: ${t.short}`)).join("")}</div>`).join("");
     $("#rail").addEventListener("click", (e) => {
       const b = e.target.closest(".rail-btn");
       if (!b) return;
@@ -613,6 +615,7 @@
       : '<li class="muted">Nothing shown with the current filters.</li>';
 
     renderAssumptions();
+    renderTypeGuide();
     $("#src-n").textContent = sites.length;
     $("#src-ops").textContent = sites.filter((d) => d.status === "operating").length;
     $("#src-pipe").textContent = sites.filter((d) => d.status !== "operating").length;
@@ -620,6 +623,31 @@
     $("#src-ass").textContent = sites.filter((d) => d.basis === "assumed").length;
     renderInsights(vis, mwh, litres);
   }
+
+  /** What each kind of data centre is for, with its share of the estimate and examples from the map */
+  function renderTypeGuide() {
+    const all = sites.filter((d) => d.status === "operating" || state.showPipeline);
+    const totalMWh = sum(all, "mwh") || 1;
+    $("#type-guide").innerHTML = TYPES.map((t) => {
+      const mine = all.filter((d) => d.type === t.key).sort((a, b) => b.mw - a.mw);
+      const share = (sum(mine, "mwh") / totalMWh) * 100;
+      return `<details class="tg" data-k="${t.key}"${guideOpen.has(t.key) ? " open" : ""}><summary>${typeIcon(t.key, 26)}<span class="tg-name">${t.label}</span><span class="tg-stat">${mine.length} site${mine.length === 1 ? "" : "s"} · ${fmt(share)}% of electricity</span><span class="tg-short">${t.short}</span></summary>
+        <p>${t.desc}</p>
+        <p class="tg-meta"><b>Used for:</b> ${t.use}</p>
+        ${mine.length ? `<p class="tg-meta"><b>On this map:</b> ${mine.slice(0, 3).map((d) => `<button type="button" class="tg-site" data-site-go="${d.id}">${esc(d.name)}</button>`).join(", ")}${mine.length > 3 ? ` and ${mine.length - 3} more` : ""}</p>` : ""}
+        <p class="tg-meta muted">Estimates assume ${fmt((state.load ?? TYPE_DEFAULTS[t.key].load) * 100)}% average load, PUE ${fmt(TYPE_DEFAULTS[t.key].pue, 2)}, ${COOLING[TYPE_DEFAULTS[t.key].cooling].label.split(" (")[0].toLowerCase()} cooling.</p>
+      </details>`;
+    }).join("");
+  }
+  // keep each card's open/closed state when the panel re-renders
+  $("#type-guide").addEventListener("toggle", (e) => {
+    if (!e.target.matches(".tg")) return;
+    e.target.open ? guideOpen.add(e.target.dataset.k) : guideOpen.delete(e.target.dataset.k);
+  }, true);
+  $("#type-guide").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-site-go]");
+    if (b) flyToSite(sites[+b.dataset.siteGo]);
+  });
 
   function renderAssumptions() {
     $("#assumptions").innerHTML = `<table class="assume">

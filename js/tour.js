@@ -40,7 +40,7 @@
     {
       only: "desktop", target: box("#rail"), pad: 4,
       title: "Facility types",
-      body: "One coloured icon per type: <b>hyperscale & cloud</b>, <b>colocation</b>, <b>AI & supercomputing</b> and <b>enterprise</b>. Click one to hide or show it.",
+      body: "One coloured icon per type: <b>hyperscale & cloud</b>, <b>colocation</b> and <b>AI & supercomputing</b>. Hover for what each is for, or see <b>Types of data centre</b> in the overview panel. Click one to hide or show it.",
     },
     {
       only: "desktop", target: box("#handle-sidebar"), pad: 6,

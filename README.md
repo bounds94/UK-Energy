@@ -7,6 +7,10 @@ Built from the [UK Energy Map](https://github.com/bounds94/UK-Energy): same layo
 ## What it shows
 
 - **About 40 of the UK's larger and better-known data centres**: hyperscale & cloud, colocation, and AI & supercomputing sites. Each is a circle sized by its estimated electricity (or water) use.
+- **What each type is for**, in a "Types of data centre" section of the panel, in each site's pop-up and when you hover the type icons:
+  - **Hyperscale & cloud:** huge sites run by, or built for, one big tech company to power its online services and cloud.
+  - **Colocation:** shared sites where many companies rent space for their own servers.
+  - **AI & supercomputing:** sites for training and running AI models, and for scientific research.
 - **Planned and under-construction sites** (switch them on in the filters): Google Waltham Cross, the North East and Teesside AI Growth Zones, Culham, Nscale's AI sites and others. They're drawn as faint dashed circles.
 - **Heat map** with four modes: electricity use, water use, totals by region, and the live carbon intensity of each region's grid.
 - **Overview panel**: total electricity and water a year (compared with homes and Olympic swimming pools), the biggest users, a league table of regions, insights, and exactly how the estimates are worked out.

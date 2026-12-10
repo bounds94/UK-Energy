@@ -2,9 +2,18 @@
 (function () {
   // Facility types. group: commercial | specialist
   const TYPES = [
-    { key: "hyperscale", label: "Hyperscale & cloud", group: "commercial", color: "#4f46e5" },
-    { key: "colocation", label: "Colocation", group: "commercial", color: "#0891b2" },
-    { key: "ai_hpc",     label: "AI & supercomputing", group: "specialist", color: "#c026d3" },
+    { key: "hyperscale", label: "Hyperscale & cloud", group: "commercial", color: "#4f46e5",
+      short: "Huge sites run by, or built for, one big tech company to power its online services and cloud.",
+      desc: "Very large sites built and run by one big tech company, such as Google, Microsoft or Amazon, or built by a developer and leased whole to one of them. They run the services people use every day (search, email, video streaming, online shopping, apps) and rent out computing power as \u201cthe cloud\u201d. They are usually the biggest buildings, often 50 to 100+ MW each, and are built where there is land and a strong grid connection.",
+      use: "Search, email, streaming, apps, cloud computing" },
+    { key: "colocation", label: "Colocation", group: "commercial", color: "#0891b2",
+      short: "Shared sites: many companies rent space for their own servers, with power, cooling and connections provided.",
+      desc: "Shared data centres. The operator provides the building, power, cooling, security and internet connections, and many customers rent space for their own servers: banks, retailers, broadband and phone companies, websites and public bodies. Most are around London and Slough, close to the financial markets and the internet exchange points where networks connect to each other.",
+      use: "Banks and trading, telecoms, business IT, internet exchange" },
+    { key: "ai_hpc",     label: "AI & supercomputing", group: "specialist", color: "#c026d3",
+      short: "Built for very heavy computing: training and running AI models, and scientific research.",
+      desc: "Built for very heavy computing: training and running AI models, and research such as weather and climate modelling, medicine and engineering simulation. They are packed with power-hungry chips (GPUs), draw far more power per rack than other data centres, run close to full power for long periods and often use liquid cooling. They include national research supercomputers and the government's new AI Growth Zones.",
+      use: "AI training and use, climate and weather, science and medicine" },
   ];
 
   const GROUPS = [
