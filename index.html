@@ -22,6 +22,10 @@
       <ul id="gsearch-results" role="listbox" aria-label="Search results" hidden></ul>
     </div>
     <div class="status" id="status" aria-live="polite">Loading…</div>
+    <button class="info-btn" id="info-btn" type="button" aria-haspopup="dialog" aria-controls="info-dialog" title="Where the data comes from">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".7" fill="currentColor"/></svg>
+      <span>About the data</span>
+    </button>
     <button class="icon-btn" id="tour-btn" title="Take the tour" aria-label="Take the tour">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg>
     </button>
@@ -231,7 +235,7 @@
           <dd>Size is the site's IT capacity in megawatts: the power its servers can draw. For <b id="src-rep">–</b> sites this is a published figure, rounded. <b id="src-ass">–</b> sites have no published figure, so they use a placeholder, which their pop-up says. These figures have not yet been checked site by site, so treat them as a guide.</dd>
 
           <dt>Electricity and water</dt>
-          <dd><b>Worked out in this app, not measured.</b> UK data centres don't have to publish how much electricity or water they use, and very few do. Each figure comes from the site's size and typical industry values for how hard the servers run, how much extra power cooling takes (PUE) and how much water its type of cooling uses. The formulas and values are under "How the estimates work" above. Change them in the filters panel to see how much the answers move.</dd>
+          <dd><b>Worked out in this app, not measured.</b> UK data centres don't have to publish how much electricity or water they use, and very few do. Each figure comes from the site's size and typical industry values for how hard the servers run, how much extra power cooling takes (PUE) and how much water its type of cooling uses. The formulas and values are under "How the estimates work" in the overview panel. Change them in the filters panel to see how much the answers move.</dd>
 
           <dt>Comparisons</dt>
           <dd>A home uses 2,700 kWh of electricity a year (Ofgem's typical figure) and about 120,000 litres of water (around 330 litres a day). An Olympic pool holds 2.5 million litres. CO₂ uses about 125 g per kWh, roughly the recent average for Great Britain's grid.</dd>
@@ -249,6 +253,17 @@
     </aside>
   </main>
   <div class="tooltip" id="tooltip" hidden></div>
+
+  <dialog class="info-dialog" id="info-dialog" aria-labelledby="info-title">
+    <div class="info-head">
+      <h2 id="info-title">Where the data comes from</h2>
+      <button type="button" class="icon-btn" id="info-close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="info-body">
+      <ul class="info-quick" id="info-quick"></ul>
+      <div id="info-detail"></div>
+    </div>
+  </dialog>
 
   <script src="vendor/leaflet/leaflet.js?v=dev"></script>
   <script src="data/datacentres.js?v=dev"></script>

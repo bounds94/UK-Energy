@@ -677,9 +677,37 @@
     out.push(`Most UK data centres use little water compared with hot countries, because the cool climate allows "free" air cooling for much of the year. Power stations also use water to make the electricity; that is not counted here.`);
     $("#insights").innerHTML = out.map((s) => `<li>${s}</li>`).join("");
   }
-  $("#src-link").addEventListener("click", () => {
-    if (window.matchMedia("(max-width: 900px)").matches) setSheet(true);
-    setTimeout(() => $("#sources").scrollIntoView({ behavior: "smooth", block: "start" }), 350);
+  // ---- "About the data" dialog: a quick summary, then the same detail as the panel's sources section
+  const infoDlg = $("#info-dialog");
+  function openInfo() {
+    const n = (f) => sites.filter(f).length;
+    const quick = [
+      ["Which sites", `A hand-compiled list of ${sites.length} of the UK's larger data centres, from operators' websites, announcements and news reports. A sample, not every site.`],
+      ["Their size", `${n((d) => d.basis === "reported")} use a published capacity. ${n((d) => d.basis === "assumed")} use a placeholder because nothing has been published.`],
+      ["Electricity and water", "<b>Estimated by this app, not measured.</b> UK data centres don't have to publish either."],
+      ["Live grid carbon", "NESO Carbon Intensity API, updated every half hour."],
+    ];
+    $("#info-quick").innerHTML = quick.map(([k, v]) => `<li><b>${k}</b><span>${v}</span></li>`).join("");
+    const detail = $("#sources .sources").cloneNode(true);
+    detail.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
+    $("#info-detail").innerHTML = '<h3>In more detail</h3>';
+    $("#info-detail").appendChild(detail);
+    $("#info-detail").insertAdjacentHTML("beforeend", '<button type="button" class="src-link" id="info-assume">See how the estimates are worked out →</button>');
+    if (typeof infoDlg.showModal === "function") infoDlg.showModal(); else infoDlg.setAttribute("open", "");
+    infoDlg.querySelector(".info-body").scrollTop = 0;
+  }
+  const closeInfo = () => (typeof infoDlg.close === "function" ? infoDlg.close() : infoDlg.removeAttribute("open"));
+  $("#info-btn").addEventListener("click", openInfo);
+  $("#src-link").addEventListener("click", openInfo);
+  $("#info-close").addEventListener("click", closeInfo);
+  infoDlg.addEventListener("click", (e) => {
+    if (e.target === infoDlg) return closeInfo(); // click on the dimmed backdrop
+    if (e.target.closest("#info-assume")) {
+      closeInfo();
+      if (window.matchMedia("(max-width: 900px)").matches) setSheet(true);
+      else if (document.body.classList.contains("hide-panel")) togglePanel("panel");
+      setTimeout(() => $("#assumptions").closest("section").scrollIntoView({ behavior: "smooth", block: "start" }), 400);
+    }
   });
   $("#panel").addEventListener("click", (e) => {
     const r = e.target.closest(".mw-row[data-site]");

@@ -14,6 +14,7 @@ Built from the [UK Energy Map](https://github.com/bounds94/UK-Energy): same layo
 - **Planned and under-construction sites** (switch them on in the filters): Google Waltham Cross, the North East and Teesside AI Growth Zones, Culham, Nscale's AI sites and others. They're drawn as faint dashed circles.
 - **Heat map** with four modes: electricity use, water use, totals by region, and the live carbon intensity of each region's grid.
 - **Overview panel**: total electricity and water a year (compared with homes and Olympic swimming pools), the biggest users, a league table of regions, insights, and exactly how the estimates are worked out.
+- **About the data** button in the top bar (ⓘ on phones): a quick summary of where each kind of figure comes from, with the full detail below it.
 - **Search** for a postcode, town, operator or data centre. A place zooms the map there and shows the data centres within 25 km and how clean the local grid is right now.
 
 ## The numbers are estimates

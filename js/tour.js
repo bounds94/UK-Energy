@@ -33,6 +33,12 @@
       phoneBody: "Type a postcode, town or data centre to see the sites nearby and what they use. The <b>☰</b> button on the left opens filters and settings.",
     },
     {
+      target: box("#info-btn"), pad: 6,
+      title: "Where the data comes from",
+      body: "Every number here is an estimate. <b>About the data</b> explains which sites are included, where their sizes come from and how electricity and water are worked out.",
+      phoneBody: "Every number here is an estimate. The <b>ⓘ</b> button explains which sites are included, where their sizes come from and how electricity and water are worked out.",
+    },
+    {
       target: box(".heatbar-inner"), pad: 6,
       title: "Heat map",
       body: "Tap the button to colour the map. Use the arrow next to it to choose <b>electricity use</b>, <b>water use</b>, totals <b>by region</b> or the live <b>grid carbon</b>.",

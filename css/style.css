@@ -874,3 +874,29 @@ dl.sources a { color: #0e6f8a; }
 .tg summary::after { content: "›"; position: absolute; right: 2px; top: 10px; font-size: 18px; line-height: 1; color: var(--ink-2); transition: transform .15s; }
 .tg[open] summary::after { transform: rotate(90deg); }
 #type-guide + * , .type-guide { margin-top: 8px; }
+
+/* ---- "About the data" button and dialog */
+.info-btn {
+  display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 8px; flex: none;
+  border: 1px solid var(--glass-line); background: rgba(255,255,255,.7); color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.info-btn svg { width: 18px; height: 18px; color: #0e6f8a; }
+.info-btn:hover { background: #fff; }
+.info-btn:focus-visible { outline: 2px solid #0e6f8a; outline-offset: 2px; }
+@media (max-width: 1180px) { .info-btn span { display: none; } .info-btn { padding: 0; width: 36px; justify-content: center; } }
+@media (max-width: 900px) { .info-btn { border: 0; background: transparent; width: 42px; height: 42px; } .info-btn svg { width: 21px; height: 21px; } }
+.info-dialog {
+  width: min(600px, calc(100vw - 24px)); max-height: min(88vh, 820px); padding: 0; border: 0; border-radius: 14px;
+  background: #fbfcfb; color: var(--ink); box-shadow: 0 24px 70px rgba(15,26,20,.3); overflow: hidden;
+}
+.info-dialog[open] { display: flex; flex-direction: column; }
+.info-dialog::backdrop { background: rgba(15,26,20,.4); backdrop-filter: blur(2px); }
+.info-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 16px 12px 22px; border-bottom: 1px solid var(--glass-line); }
+.info-head h2 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -.01em; text-transform: none; color: var(--ink); }
+.info-body { overflow-y: auto; padding: 16px 22px 22px; }
+.info-quick { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 8px; }
+.info-quick li { display: grid; grid-template-columns: 150px 1fr; gap: 10px; padding: 10px 12px; border-radius: 8px; background: rgba(14,111,138,.07); font-size: 13.5px; line-height: 1.5; }
+.info-quick li b { font-weight: 650; }
+@media (max-width: 520px) { .info-quick li { grid-template-columns: 1fr; gap: 2px; } }
+#info-detail h3 { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); margin: 0 0 8px; }
+#info-detail .src-link { margin-top: 14px; }
