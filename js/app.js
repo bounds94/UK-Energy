@@ -377,7 +377,8 @@
         <tr><td>Water</td><td><b>≈ ${fmtWater(e.litres)}</b> a year<br><span class="muted">${fmtBig(e.homesW)} homes' worth · ${fmt(e.litres / REF.poolLitres, 1)} Olympic pools</span></td></tr>
         <tr><td>Carbon</td><td>≈ ${fmt(e.co2t)} t CO₂ a year <span class="muted">(at ${REF.gridG} g/kWh)</span>${ci != null ? `<br><span class="muted">Local grid right now: ${ci} g/kWh</span>` : ""}</td></tr>
         <tr><td>Assumed</td><td class="muted">${fmt(e.load * 100)}% average load · PUE ${fmt(e.pue, 2)} · ${COOLING[e.cooling].label.toLowerCase()}${d.cooling || state.scenario !== "typical" ? "" : " (typical for this type)"}</td></tr>
-        <tr><td>Where</td><td>${esc(d.town)} · ${REGIONS[d.region]}</td></tr>
+        <tr><td>Where</td><td>${esc(d.town)} · ${REGIONS[d.region]} <span class="muted">(approximate position)</span></td></tr>
+        <tr><td>Source</td><td class="muted">${d.basis === "assumed" ? "No published capacity, so the size is a placeholder." : "Capacity from published operator or press figures, rounded."} Electricity and water are estimated from the capacity: they are not measured.</td></tr>
       </table>
       ${d.note ? `<div class="note">${esc(d.note)}</div>` : ""}
       ${d.status !== "operating" ? '<div class="note">Not running yet: figures show what it would use once fully built and running.</div>' : ""}
@@ -612,6 +613,11 @@
       : '<li class="muted">Nothing shown with the current filters.</li>';
 
     renderAssumptions();
+    $("#src-n").textContent = sites.length;
+    $("#src-ops").textContent = sites.filter((d) => d.status === "operating").length;
+    $("#src-pipe").textContent = sites.filter((d) => d.status !== "operating").length;
+    $("#src-rep").textContent = sites.filter((d) => d.basis === "reported").length;
+    $("#src-ass").textContent = sites.filter((d) => d.basis === "assumed").length;
     renderInsights(vis, mwh, litres);
   }
 
@@ -643,6 +649,10 @@
     out.push(`Most UK data centres use little water compared with hot countries, because the cool climate allows "free" air cooling for much of the year. Power stations also use water to make the electricity; that is not counted here.`);
     $("#insights").innerHTML = out.map((s) => `<li>${s}</li>`).join("");
   }
+  $("#src-link").addEventListener("click", () => {
+    if (window.matchMedia("(max-width: 900px)").matches) setSheet(true);
+    setTimeout(() => $("#sources").scrollIntoView({ behavior: "smooth", block: "start" }), 350);
+  });
   $("#panel").addEventListener("click", (e) => {
     const r = e.target.closest(".mw-row[data-site]");
     if (r) flyToSite(sites[+r.dataset.site]);

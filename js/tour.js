@@ -68,7 +68,7 @@
       enter() { if (document.body.classList.contains("hide-panel")) { app().togglePanel("panel"); openedPanel = true; return 420; } },
       leave() { if (openedPanel && !document.body.classList.contains("hide-panel")) app().togglePanel("panel"); openedPanel = false; },
       title: "The totals",
-      body: "Estimated electricity and water a year, compared with homes and swimming pools, then the biggest users, a league table of regions and exactly how the estimates are worked out.",
+      body: "Estimated electricity and water a year, compared with homes and swimming pools, then the biggest users, a league table of regions, how the estimates are worked out and where the data comes from.",
     },
     {
       only: "phone", target: box("#sheet-peek"), pad: 0,

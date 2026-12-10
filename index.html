@@ -49,7 +49,7 @@
         </label>
         <label class="row" for="load">Average server load <output id="load-out">Type defaults</output></label>
         <input type="range" id="load" min="0" max="7" step="1" value="0" aria-label="Average server load" />
-        <p class="muted small">Every figure is an estimate. See "How the estimates work" in the overview panel.</p>
+        <p class="muted small">Every figure is an estimate. See "How the estimates work" and "Where the data comes from" in the overview panel.</p>
       </section>
 
       <section>
@@ -172,6 +172,7 @@
           <div class="sub" id="ci-index">a year</div>
         </div>
         <div class="hero-note" id="hero-sub">Estimating…</div>
+        <button type="button" class="src-link" id="src-link">Where do these numbers come from?</button>
       </section>
 
       <section>
@@ -212,6 +213,32 @@
         <h2>How the estimates work</h2>
         <p class="muted">Electricity = IT capacity × average load × PUE × 8,760 hours.<br>Water = IT capacity × average load × 8,760 hours × litres per kWh for the cooling type.</p>
         <div id="assumptions"></div>
+      </section>
+
+      <section id="sources">
+        <h2>Where the data comes from</h2>
+        <dl class="sources">
+          <dt>Which data centres, and where</dt>
+          <dd>A hand-compiled list of <b id="src-n">–</b> of the UK's larger and better-known data centres (<span id="src-ops">–</span> running, <span id="src-pipe">–</span> planned or being built). It was put together from operators' websites, their announcements and news reports. Positions are approximate, to the site or business park. The UK has several hundred data centres, so this is a sample of the big ones, not a full list.</dd>
+
+          <dt>How big each one is</dt>
+          <dd>Size is the site's IT capacity in megawatts: the power its servers can draw. For <b id="src-rep">–</b> sites this is a published figure, rounded. <b id="src-ass">–</b> sites have no published figure, so they use a placeholder, which their pop-up says. These figures have not yet been checked site by site, so treat them as a guide.</dd>
+
+          <dt>Electricity and water</dt>
+          <dd><b>Worked out in this app, not measured.</b> UK data centres don't have to publish how much electricity or water they use, and very few do. Each figure comes from the site's size and typical industry values for how hard the servers run, how much extra power cooling takes (PUE) and how much water its type of cooling uses. The formulas and values are under "How the estimates work" above. Change them in the filters panel to see how much the answers move.</dd>
+
+          <dt>Comparisons</dt>
+          <dd>A home uses 2,700 kWh of electricity a year (Ofgem's typical figure) and about 120,000 litres of water (around 330 litres a day). An Olympic pool holds 2.5 million litres. CO₂ uses about 125 g per kWh, roughly the recent average for Great Britain's grid.</dd>
+
+          <dt>Live grid carbon</dt>
+          <dd>From the <a href="https://carbonintensity.org.uk" target="_blank" rel="noopener">NESO Carbon Intensity API</a>, the electricity system operator's public data. It updates every half hour. Northern Ireland isn't covered.</dd>
+
+          <dt>Map, places and postcodes</dt>
+          <dd>Coastline from <a href="https://www.naturalearthdata.com" target="_blank" rel="noopener">Natural Earth</a>. Regions are the grid's 14 distribution regions, with approximate borders. Postcode and place search uses <a href="https://postcodes.io" target="_blank" rel="noopener">postcodes.io</a>.</dd>
+
+          <dt>Spotted a mistake?</dt>
+          <dd>Every site is one line in <a href="https://github.com/bounds94/UK-Energy/blob/data-centres/data/datacentres.js" target="_blank" rel="noopener">data/datacentres.js</a> on GitHub, so it's quick to correct or add one.</dd>
+        </dl>
       </section>
     </aside>
   </main>
