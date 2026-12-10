@@ -257,7 +257,7 @@
     const pad = mapPad(8);
     const z = ov.getBoundsZoom(UK_BOUNDS, false, L.point(pad.paddingTopLeft).add(pad.paddingBottomRight));
     ov.setMinZoom(z - 0.25);
-    ov.setMaxZoom(z + 1.5);
+    ov.setMaxZoom(z + 3);
     ov.fitBounds(UK_BOUNDS, { ...pad, animate: !!force, duration: 0.5 });
     ovFit = { z: ov.getZoom(), pad };
     ovMoved = false;
@@ -336,7 +336,7 @@
     const t = TYPE_BY_KEY[d.type];
     m = L.circleMarker([d.lat, d.lon], { renderer: ovPlantRenderer, radius: ovRadius(d), bubblingMouseEvents: false, ...ringStyle(d, t) });
     m.bindTooltip(() => tip(d), { direction: "top", offset: [0, -3] });
-    m.bindPopup(() => sitePopup(d, `<button class="btn" data-fly-site="${d.id}">Show on the explore map →</button>`), popupOpts());
+    m.bindPopup(() => sitePopup(d), popupOpts());
     ovMarkers.set(d.id, m);
     return m;
   }
@@ -399,7 +399,7 @@
       <ul class="pc-list">${inRegion.slice(0, 5).map((d) => `<li data-site="${d.id}">${typeIcon(d.type, 20)}<span>${esc(d.name)}</span><span class="muted">${fmtEnergy(est(d).mwh)}</span></li>`).join("")}</ul>`
       : '<p class="muted">No data centres in the map data for this region with the current filters.</p>'}
       ${r ? `<table><tr><td>Grid now</td><td>${r.intensity} gCO₂/kWh (${r.index})</td></tr></table>` : ""}
-      ${state.view === "overview" ? `<button class="btn" data-zoom-region="${id}">Explore this region →</button>` : ""}</div>`;
+      </div>`;
   }
   function openRegionPopup(map, id, latlng) {
     L.popup(popupOpts()).setLatLng(latlng).setContent(regionHtml(id)).openOn(map);
@@ -556,7 +556,6 @@
   ex.on("moveend", refreshViewStats);
 
   function flyToSite(d) {
-    setView("explore");
     if (!siteVisible(d)) {
       state.types.add(d.type);
       if (d.status !== "operating") { state.showPipeline = true; $("#show-closed").checked = true; }
@@ -564,9 +563,9 @@
       syncFilterChecks();
       refreshAll();
     }
-    $("#lyr-plants").checked || ($("#lyr-plants").checked = true, refreshSites());
-    ex.flyTo([d.lat, d.lon], Math.max(ex.getZoom(), 14), { duration: 1.2 });
-    ex.once("moveend", () => markerFor(d).openPopup());
+    setSheet(false);
+    ov.flyTo([d.lat, d.lon], ov.getMaxZoom(), { duration: 1 });
+    ov.once("moveend", () => ovMarkerFor(d).openPopup());
   }
 
   // ------------------------------------------------------------------ overview panel
@@ -763,6 +762,7 @@
   let tipHideT = null, tipQuietUntil = 0, pinchStart = 0;
   const ovAtMax = () => ov.getZoom() >= ov.getMaxZoom() - 0.02;
   function showZoomTip() {
+    return; // no Explore map in this app, so there is nowhere closer to send people
     if (state.view !== "overview" || Date.now() < tipQuietUntil || !zoomTip.hidden) return;
     zoomTip.hidden = false;
     clearTimeout(tipHideT);
@@ -880,7 +880,6 @@
   syncToggles();
   window.addEventListener("resize", () => { ov.invalidateSize(); if (state.view === "overview") fitOverview(); ex.invalidateSize(); syncToggles(); });
 
-  if (location.hash === "#explore") setView("explore");
   refreshAll();
   loadLive();
   setInterval(loadLive, 5 * 60 * 1000);

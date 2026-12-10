@@ -27,11 +27,6 @@
       body: "See where the UK's data centres are and roughly how much electricity and water each one uses. Every figure is an estimate worked out from the site's size, because operators don't have to publish them. This quick tour takes about a minute.",
     },
     {
-      only: "desktop", target: box(".topbar > .tabs"),
-      title: "Two ways to look",
-      body: "<b>Overview</b> shows the whole country at a glance. <b>Explore map</b> is a full map you can drag and zoom right down to street level to find individual sites.",
-    },
-    {
       target: () => box(phone() ? ".topbar" : ".gsearch")(), pad: 6,
       title: "Search anywhere",
       body: "Type a postcode, town, operator or data centre name. For a place you'll see the data centres within 25 km, what they use, and how clean the local grid is right now. Tip: press <kbd>/</kbd> to jump here.",
@@ -55,7 +50,7 @@
     {
       target: box("#map-overview"), pad: 0,
       title: "The map",
-      body: "Each circle is a data centre, sized by its estimated electricity use. Faint dashed circles are planned or under construction. Hover or click for details.",
+      body: "Each circle is a data centre, sized by its estimated electricity use. Faint dashed circles are planned or under construction. Hover or click for details. Scroll to zoom in for a closer look at clusters like London and Slough; <b>Whole UK</b> takes you back.",
       phoneBody: "Each circle is a data centre, sized by its estimated electricity use. Tap one for details. Pinch to zoom and drag to move around.",
     },
     {

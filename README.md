@@ -2,7 +2,7 @@
 
 An interactive map of where the UK's data centres are, and roughly how much **electricity** and **water** each one uses.
 
-Built from the [UK Energy Map](https://github.com/bounds94/UK-Energy): same layout, panels, search and tour, with power stations swapped for data centres.
+Built from the [UK Energy Map](https://github.com/bounds94/UK-Energy): same layout, panels, search and tour, with power stations swapped for data centres. It has a single overview map (no street-level Explore view). Scroll or pinch to zoom in on clusters such as London and Slough.
 
 ## What it shows
 
@@ -10,7 +10,7 @@ Built from the [UK Energy Map](https://github.com/bounds94/UK-Energy): same layo
 - **Planned and under-construction sites** (switch them on in the filters): Google Waltham Cross, the North East and Teesside AI Growth Zones, Culham, Nscale's AI sites and others. They're drawn as faint dashed circles.
 - **Heat map** with four modes: electricity use, water use, totals by region, and the live carbon intensity of each region's grid.
 - **Overview panel**: total electricity and water a year (compared with homes and Olympic swimming pools), the biggest users, a league table of regions, insights, and exactly how the estimates are worked out.
-- **Search** for a postcode, town, operator or data centre. A place shows the data centres within 25 km and how clean the local grid is right now.
+- **Search** for a postcode, town, operator or data centre. A place zooms the map there and shows the data centres within 25 km and how clean the local grid is right now.
 
 ## The numbers are estimates
 

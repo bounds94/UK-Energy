@@ -1,5 +1,5 @@
 /* Header search: postcodes, postcode districts, places (via postcodes.io) and data centres.
-   Picking a place flies the explore map there and opens a card with the data centres nearby,
+   Picking a place zooms the map there and opens a card with the data centres nearby,
    their estimated electricity and water use, and how clean the local grid is right now. */
 (function () {
   const { TYPE_BY_KEY, STATUSES, REF, CI_FUELS, live, typeIcon, app } = window.UKE;
@@ -151,13 +151,13 @@
   const pinIcon = L.divIcon({ className: "place-pin", html: `<span>${PIN}</span>`, iconSize: [36, 44], iconAnchor: [18, 42], popupAnchor: [0, -38] });
 
   function showPlace(it) {
-    setView("explore");
     if (pin) pin.remove();
-    pin = L.marker([it.lat, it.lon], { icon: pinIcon, zIndexOffset: 1000, keyboard: true, title: it.label }).addTo(ex);
+    app.setSheet(false);
+    pin = L.marker([it.lat, it.lon], { icon: pinIcon, zIndexOffset: 1000, keyboard: true, title: it.label }).addTo(app.ov);
     const popup = L.popup({ ...popupOpts(), maxWidth: 320, minWidth: 280, className: "place-popup" }).setContent(card(it, null));
     pin.bindPopup(popup);
-    ex.flyTo([it.lat, it.lon], it.zoom, { duration: 1.2 });
-    ex.once("moveend", () => pin && pin.openPopup());
+    app.ov.flyTo([it.lat, it.lon], app.ov.getMaxZoom(), { duration: 1 });
+    app.ov.once("moveend", () => pin && pin.openPopup());
     fill(it, popup);
   }
 
